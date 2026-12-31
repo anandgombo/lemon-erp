@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Trial Balance{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Trial Balance</h1><form method="get" class="d-flex flex-wrap gap-2 align-items-end"><div><label class="form-label small mb-1" for="t-start">From</label><input class="form-control form-control-sm" type="date" id="t-start" name="start" value="{{ start|date:'Y-m-d' }}"></div><div><label class="form-label small mb-1" for="t-end">To</label><input class="form-control form-control-sm" type="date" id="t-end" name="end" value="{{ end|date:'Y-m-d' }}"></div><button class="btn btn-sm btn-primary" type="submit">Run report</button></form></div>
+<div class="table-responsive"><table class="table"><thead><tr><th>Account</th><th>Name</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr></thead><tbody>
+{% for r in report.rows %}<tr><td>{{ r.main_account__number }}</td><td>{{ r.main_account__name }}</td><td class="text-end">{{ r.debit }}</td><td class="text-end">{{ r.credit }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">No posted activity in this period.</td></tr>{% endfor %}
+</tbody><tfoot><tr class="fw-bold"><td colspan="2">Total</td><td class="text-end">{{ report.total_debit }}</td><td class="text-end">{{ report.total_credit }}</td></tr></tfoot></table></div>
+<p class="small {% if report.balanced %}text-success{% else %}text-danger{% endif %}">{% if report.balanced %}Trial balance is balanced.{% else %}Trial balance is out of balance.{% endif %}</p>
+{% endblock %}

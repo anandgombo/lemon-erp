@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{% if account %}Edit main account{% else %}New main account{% endif %}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{% if account %}Edit main account {{ account.number }}{% else %}New main account{% endif %}</h1>
+<div class="card"><div class="card-body"><form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}
+<div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">Save account</button><a class="btn btn-outline-secondary" href="{% url 'finance_accounts' %}">Cancel</a></div>
+</form></div></div>
+{% endblock %}

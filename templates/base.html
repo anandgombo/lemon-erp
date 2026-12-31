@@ -1,0 +1,137 @@
+﻿{% load static erp_tags %}<!doctype html>
+<html lang="en" data-bs-theme="{{ user.theme|default:'light' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Lemon ERP{% endblock %} Â· Lemon ERP</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark">L</span>
+      <span><strong>Lemon ERP</strong><small>Finance &amp; Operations</small></span>
+    </a>
+    <nav class="nav flex-column">
+      <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><span class="nav-ico">D</span> Dashboard</a>
+      {% if nav.finance %}
+      <h6>Finance</h6>
+      <a class="nav-link {% if 'finance_account' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'finance_accounts' %}"><span class="nav-ico">A</span> Chart of Accounts</a>
+      <a class="nav-link {% if 'finance_journal' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'finance_journals' %}"><span class="nav-ico">J</span> General Journals</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'finance_trial_balance' %}active{% endif %}" href="{% url 'finance_trial_balance' %}"><span class="nav-ico">T</span> Trial Balance</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'finance_profit_loss' %}active{% endif %}" href="{% url 'finance_profit_loss' %}"><span class="nav-ico">P</span> Profit &amp; Loss</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'finance_balance_sheet' %}active{% endif %}" href="{% url 'finance_balance_sheet' %}"><span class="nav-ico">B</span> Balance Sheet</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'finance_periods' %}active{% endif %}" href="{% url 'finance_periods' %}"><span class="nav-ico">F</span> Fiscal Periods</a>
+      {% endif %}
+      {% if nav.procurement %}
+      <h6>Procurement</h6>
+      <a class="nav-link {% if 'procurement_vendor' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_vendors' %}"><span class="nav-ico">V</span> Vendors</a>
+      <a class="nav-link {% if 'procurement_requisition' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_requisitions' %}"><span class="nav-ico">R</span> Requisitions</a>
+      <a class="nav-link {% if 'rfq' in request.resolver_match.url_name or 'quotation' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_rfqs' %}"><span class="nav-ico">Q</span> RFQs &amp; Quotes</a>
+      <a class="nav-link {% if 'procurement_po' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_pos' %}"><span class="nav-ico">P</span> Purchase Orders</a>
+      <a class="nav-link {% if 'procurement_receipt' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_pos' %}"><span class="nav-ico">G</span> Product Receipts</a>
+      <a class="nav-link {% if 'procurement_invoice' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_invoices' %}"><span class="nav-ico">I</span> Vendor Invoices</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'procurement_payments' %}active{% endif %}" href="{% url 'procurement_payments' %}"><span class="nav-ico">$</span> Vendor Payments</a>
+      {% endif %}
+      {% if nav.inventory %}
+      <h6>Inventory &amp; Warehouse</h6>
+      <a class="nav-link {% if request.resolver_match.url_name == 'inventory_warehouses' %}active{% endif %}" href="{% url 'inventory_warehouses' %}"><span class="nav-ico">W</span> Warehouse Dashboard</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'inventory_on_hand' %}active{% endif %}" href="{% url 'inventory_on_hand' %}"><span class="nav-ico">O</span> On-hand &amp; Valuation</a>
+      <a class="nav-link {% if 'inventory_product' in request.resolver_match.url_name or request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_edit' %}active{% endif %}" href="{% url 'inventory_products' %}"><span class="nav-ico">M</span> Products</a>
+      <a class="nav-link {% if 'inventory_warehouse' in request.resolver_match.url_name or request.resolver_match.url_name == 'warehouse_create' or request.resolver_match.url_name == 'warehouse_edit' or request.resolver_match.url_name == 'location_create' %}active{% endif %}" href="{% url 'inventory_warehouses' %}"><span class="nav-ico">H</span> Warehouses</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'inventory_transactions' %}active{% endif %}" href="{% url 'inventory_transactions' %}"><span class="nav-ico">X</span> Stock Movements</a>
+      <a class="nav-link {% if 'inventory_transfer' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'inventory_transfers' %}"><span class="nav-ico">Y</span> Stock Transfers</a>
+      <a class="nav-link {% if 'inventory_adjustment' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'inventory_adjustment_create' %}"><span class="nav-ico">Z</span> Stock Adjustment</a>
+      <a class="nav-link {% if 'inventory_reservation' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'inventory_reservations' %}"><span class="nav-ico">K</span> Reservations</a>
+      {% endif %}
+      {% if nav.sales %}
+      <h6>Sales</h6>
+      <a class="nav-link {% if 'sales_customer' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'sales_customers' %}"><span class="nav-ico">C</span> Customers</a>
+      <a class="nav-link {% if 'sales_quotation' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'sales_quotations' %}"><span class="nav-ico">Q</span> Quotations</a>
+      <a class="nav-link {% if 'sales_order' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'sales_orders' %}"><span class="nav-ico">S</span> Sales Orders</a>
+      <a class="nav-link {% if 'sales_picklist' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'sales_orders' %}"><span class="nav-ico">L</span> Pick &amp; Pack Lists</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'sales_orders' %}active{% endif %}" href="{% url 'sales_orders' %}"><span class="nav-ico">T</span> Shipments</a>
+      <a class="nav-link {% if 'sales_invoice' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'sales_invoices' %}"><span class="nav-ico">I</span> Customer Invoices</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'sales_payments' %}active{% endif %}" href="{% url 'sales_payments' %}"><span class="nav-ico">$</span> Customer Receipts</a>
+      {% endif %}
+      {% if nav.manufacturing %}
+      <h6>Manufacturing</h6>
+      <a class="nav-link {% if 'mfg_bom' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'manufacturing_boms' %}"><span class="nav-ico">B</span> Bills of Materials</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'manufacturing_routes' %}active{% endif %}" href="{% url 'manufacturing_routes' %}"><span class="nav-ico">R</span> Routes &amp; Operations</a>
+      <a class="nav-link {% if 'mfg_production' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'manufacturing_orders' %}"><span class="nav-ico">P</span> Production Orders</a>
+      {% endif %}
+      {% if nav.workflow %}
+      <h6>Workflow</h6>
+      <a class="nav-link {% if request.resolver_match.url_name == 'workflow_approvals' %}active{% endif %}" href="{% url 'workflow_approvals' %}"><span class="nav-ico">A</span> Approvals {% if pending_count %}<span class="badge text-bg-warning ms-auto">{{ pending_count }}</span>{% endif %}</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'workflow_history' %}active{% endif %}" href="{% url 'workflow_history' %}"><span class="nav-ico">H</span> Approval History</a>
+      <a class="nav-link {% if 'workflow_config' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'workflow_approvals' %}"><span class="nav-ico">C</span> Workflow Setup</a>
+      {% endif %}
+      {% if nav.reports %}
+      <h6>Insights</h6>
+      <a class="nav-link {% if request.resolver_match.url_name == 'reports_index' %}active{% endif %}" href="{% url 'reports_index' %}"><span class="nav-ico">R</span> Reports &amp; Analysis</a>
+      {% endif %}
+      {% if nav.core %}
+      <h6>Administration</h6>
+      {% if nav.manage.core %}<a class="nav-link {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}" href="{% url 'audit_log' %}"><span class="nav-ico">L</span> Audit Trail</a>{% endif %}
+      <a class="nav-link" href="/django-admin/"><span class="nav-ico">M</span> System Admin</a>
+      <a class="nav-link" href="/api/docs/" target="_blank" rel="noopener"><span class="nav-ico">API</span> API Docs</a>
+      {% endif %}
+    </nav>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <div class="main-col">
+    <header class="topbar no-print">
+      <button class="btn btn-outline-secondary d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation">Menu</button>
+      {% if request.company %}
+      <form method="post" action="{% url 'company_switch' %}" class="d-none d-md-block">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label class="visually-hidden" for="companySwitch">Legal entity</label>
+        <select name="company_id" id="companySwitch" class="form-select form-select-sm" onchange="this.form.submit()" style="min-width:220px;min-height:38px">
+          {% for c in accessible_companies %}<option value="{{ c.id }}" {% if c.id == request.company.id %}selected{% endif %}>{{ c.code }} Â· {{ c.name }}</option>{% endfor %}
+        </select>
+      </form>
+      {% endif %}
+      <form method="get" action="{% url 'global_search' %}" class="search" role="search">
+        <label class="visually-hidden" for="globalSearch">Global search</label>
+        <input type="search" name="q" id="globalSearch" class="form-control form-control-sm" placeholder="Search vendors, customers, products, orders..." value="{{ request.GET.q|default:'' }}" style="min-height:38px">
+      </form>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <div class="dropdown">
+          <button class="btn btn-outline-secondary position-relative" type="button" data-bs-toggle="dropdown" aria-label="Notifications">
+            Bell{% if notification_count %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{ notification_count }}</span>{% endif %}
+          </button>
+          <div class="dropdown-menu dropdown-menu-end p-3" style="min-width:320px">
+            <div class="fw-semibold mb-1">Pending approvals</div>
+            {% for a in notifications %}<a class="d-block small py-1" href="{% url 'workflow_approvals' %}">{{ a.object_number }} Â· {{ a.workflow.name }} <span class="text-muted">({{ a.requested_by|default:'system' }})</span></a>{% empty %}<div class="small text-muted mb-2">Nothing awaiting your decision.</div>{% endfor %}
+            {% if low_stock %}<hr class="my-2"><div class="fw-semibold mb-1">Low stock alerts</div>{% for row in low_stock %}<div class="small py-1">{{ row.product__code }} Â· {{ row.product__name }} <span class="text-danger">on hand {{ row.on_hand }}</span></div>{% endfor %}{% endif %}
+          </div>
+        </div>
+        <form method="post" action="{% url 'toggle_theme' %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit" title="Toggle light / dark theme">{{ user.theme|default:'light'|capfirst }}</button></form>
+        <div class="dropdown">
+          <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">{{ user.get_full_name|default:user.username }}</button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-muted">{{ user.role.name|default:'No role assigned' }}</span></li>
+            <li><a class="dropdown-item" href="{% url 'company_select' %}">Switch legal entity</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="dropdown-item">Sign out</button></form></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+    <main class="content">
+      {% if messages %}{% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'debug' %}secondary{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+      {% endfor %}{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
+

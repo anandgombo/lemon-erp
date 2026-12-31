@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}General Journals{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">General Journals</h1>{% if user|has_perm:"finance.manage" %}<a class="btn btn-primary" href="{% url 'finance_journal_create' %}">New journal</a>{% endif %}</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Number, name or reference" aria-label="Search journals"></div>
+  <div class="col-md-2"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option>{% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="type" aria-label="Type"><option value="">All types</option>{% for value, label in types %}<option value="{{ value }}" {% if value == journal_type %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="start" value="{{ start }}" aria-label="From date"></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="end" value="{{ end }}" aria-label="To date"></div>
+  <div class="col-md-1"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Number</th><th>Name</th><th>Type</th><th>Date</th><th>Reference</th><th>Status</th><th></th></tr></thead><tbody>
+{% for j in page_obj %}<tr><td>{{ j.number }}</td><td>{{ j.name }}</td><td>{{ j.journal_type }}</td><td>{{ j.date }}</td><td>{{ j.reference|default:"—" }}</td><td><span class="badge {{ j.status|status_class }}">{{ j.status }}</span></td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'finance_journal_detail' j.pk %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="7" class="text-muted">No journals found. Create your first general journal.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

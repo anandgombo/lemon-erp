@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="h3 mb-1">Dashboard</h1><p class="text-muted mb-0">{% if request.company %}{{ request.company.name }} · {{ start }} to {{ end }}{% endif %}</p></div>
+  <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+    <div><label class="form-label small mb-1" for="f-start">From</label><input class="form-control form-control-sm" type="date" id="f-start" name="start" value="{{ start|date:'Y-m-d' }}"></div>
+    <div><label class="form-label small mb-1" for="f-end">To</label><input class="form-control form-control-sm" type="date" id="f-end" name="end" value="{{ end|date:'Y-m-d' }}"></div>
+    <button class="btn btn-sm btn-primary" type="submit">Apply</button>
+  </form>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Purchase orders</div><div class="h4 mb-0">{{ po_count }}</div><div class="small text-muted">{{ po_total }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Pending approvals</div><div class="h4 mb-0">{{ pending_approvals }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Inventory value</div><div class="h4 mb-0">{{ inventory_value }}</div><div class="small text-muted">{{ low_stock_count }} low stock</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Sales revenue</div><div class="h4 mb-0">{{ revenue }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Customer outstanding</div><div class="h5 mb-0">{{ customer_outstanding }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Vendor outstanding</div><div class="h5 mb-0">{{ vendor_outstanding }}</div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card"><div class="card-header">Monthly revenue and expenses</div><div class="card-body"><canvas id="monthlyChart" height="130" aria-label="Monthly revenue and expenses chart"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-header">Low stock products</div><div class="card-body"><ul class="list-unstyled mb-0">{% for row in low_stock %}<li class="d-flex justify-content-between border-bottom py-1"><span>{{ row.product.code }} · {{ row.product.name }}</span><span class="text-danger">{{ row.on_hand }}</span></li>{% empty %}<li class="text-muted">No low stock items.</li>{% endfor %}</ul></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Purchase vs sales</div><div class="card-body"><canvas id="compareChart" height="150" aria-label="Purchase versus sales chart"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Production status</div><div class="card-body"><canvas id="productionChart" height="150" aria-label="Production status chart"></canvas></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script>
+(function(){
+  var monthly={{ month_labels|safe }}, rev={{ revenue_series|safe }}, exp={{ expense_series|safe }};
+  var compare={{ compare_labels|safe }}, purchase={{ purchase_series|safe }}, sales={{ sales_series|safe }};
+  var prod={{ production_labels|safe }}, prodv={{ production_series|safe }};
+  function draw(id, type, labels, datasets){ var el=document.getElementById(id); if(!el||!window.Chart) return; new Chart(el,{type:type,data:{labels:labels,datasets:datasets},options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:type==='bar'?{y:{beginAtZero:true}}:{}}); }
+  draw('monthlyChart','line',monthly,[{label:'Revenue',data:rev,borderColor:'#d4a017',backgroundColor:'rgba(212,160,23,.15)',tension:.3},{label:'Expenses',data:exp,borderColor:'#6c757d',tension:.3}]);
+  draw('compareChart','bar',compare,[{label:'Purchases',data:purchase,backgroundColor:'#8a6d1f'},{label:'Sales',data:sales,backgroundColor:'#d4a017'}]);
+  draw('productionChart','bar',prod,[{label:'Orders',data:prodv,backgroundColor:'#5b8c5a'}]);
+})();
+</script>
+{% endblock %}

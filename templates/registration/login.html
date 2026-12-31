@@ -1,0 +1,14 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · Lemon ERP</title>
+<link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}"><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
+<body class="login-page d-flex align-items-center min-vh-100"><main class="container" style="max-width:420px">
+<div class="card shadow-sm"><div class="card-body p-4">
+<h1 class="h4 mb-1">Lemon ERP</h1><p class="text-muted mb-4">Sign in to your workspace</p>
+{% if locked %}<div class="alert alert-danger">Too many failed attempts. Try again later.</div>{% endif %}
+{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+<div class="mb-3"><label class="form-label" for="id_username">Username</label><input class="form-control" type="text" name="username" id="id_username" autocomplete="username" required autofocus></div>
+<div class="mb-3"><label class="form-label" for="id_password">Password</label><input class="form-control" type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+<button class="btn btn-primary w-100" type="submit" {% if locked %}disabled{% endif %}>Sign in</button>
+</form></div></div></main></body></html>

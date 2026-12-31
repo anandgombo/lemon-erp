@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Journal {{ journal.number }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Journal {{ journal.number }}</h1><a class="btn btn-outline-secondary" href="{% url 'finance_journals' %}">Back to journals</a></div>
+<div class="card mb-3"><div class="card-body row g-3">
+<div class="col-md-4"><div class="small text-muted">Name</div><div>{{ journal.name }}</div></div>
+<div class="col-md-2"><div class="small text-muted">Date</div><div>{{ journal.date }}</div></div>
+<div class="col-md-2"><div class="small text-muted">Type</div><div>{{ journal.journal_type }}</div></div>
+<div class="col-md-2"><div class="small text-muted">Reference</div><div>{{ journal.reference|default:"—" }}</div></div>
+<div class="col-md-2"><div class="small text-muted">Status</div><span class="badge {{ journal.status|status_class }}">{{ journal.status }}</span></div>
+{% if journal.description %}<div class="col-12"><div class="small text-muted">Description</div><div>{{ journal.description }}</div></div>{% endif %}
+</div></div>
+<div class="table-responsive"><table class="table"><thead><tr><th>#</th><th>Main account</th><th>Description</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr></thead><tbody>
+{% for l in lines %}<tr><td>{{ l.line_number }}</td><td>{{ l.main_account.number }} · {{ l.main_account.name }}</td><td>{{ l.description|default:"—" }}</td><td class="text-end">{{ l.debit }}</td><td class="text-end">{{ l.credit }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if approvals %}<div class="card mb-3"><div class="card-header">Approval progress</div><ul class="list-group list-group-flush">{% for a in approvals %}<li class="list-group-item d-flex justify-content-between"><span>Level {{ a.level_number }}: {{ a.level_name }}{% if a.assigned_role %} · {{ a.assigned_role }}{% endif %}</span><span class="badge {{ a.status|status_class }}">{{ a.status }}</span></li>{% endfor %}</ul></div>{% endif %}
+<div class="d-flex flex-wrap gap-2">
+{% if user|has_perm:"finance.manage" %}
+{% if journal.is_editable %}<a class="btn btn-outline-secondary" href="{% url 'finance_journal_edit' journal.pk %}">Edit draft</a>{% endif %}
+{% if journal.status == "Draft" %}<form method="post" action="{% url 'finance_journal_action' journal.pk 'submit' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Submit for approval</button></form>{% endif %}
+{% if journal.status == "Approved" or journal.status == "In Review" %}<form method="post" action="{% url 'finance_journal_action' journal.pk 'post' %}" data-confirm="Post this journal to the general ledger?">{% csrf_token %}<button class="btn btn-success" type="submit">Post journal</button></form>{% endif %}
+{% endif %}
+{% if user|has_perm:"finance.manage" and journal.status == "Posted" and not reversal %}
+<form method="post" action="{% url 'finance_journal_action' journal.pk 'reverse' %}" class="d-flex flex-wrap gap-2 align-items-end" data-confirm="Create and post a reversal entry?">{% csrf_token %}
+<div><label class="form-label small mb-1" for="rev-date">Reversal date</label><input class="form-control" type="date" id="rev-date" name="date" required></div>
+<div><label class="form-label small mb-1" for="rev-ref">Reference</label><input class="form-control" type="text" id="rev-ref" name="reference" maxlength="60"></div>
+<button class="btn btn-warning" type="submit">Reverse journal</button>
+</form>
+{% endif %}
+{% if reversal %}<a class="btn btn-outline-info" href="{% url 'finance_journal_detail' reversal.pk %}">View reversal {{ reversal.number }}</a>{% endif %}
+</div>
+{% endblock %}

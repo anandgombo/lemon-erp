@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Select company{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Select legal entity</h1>
+<p class="text-muted">Choose the company whose transactions you want to view or maintain.</p>
+<div class="list-group">
+{% for company in companies %}
+  <form method="post" class="list-group-item d-flex justify-content-between align-items-center">{% csrf_token %}
+    <input type="hidden" name="company_id" value="{{ company.pk }}">
+    <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+    <span><strong>{{ company.name }}</strong> <span class="text-muted small">{{ company.code }}</span></span>
+    <button class="btn btn-sm btn-primary" type="submit">Open</button>
+  </form>
+{% empty %}<div class="list-group-item text-muted">No active company is assigned to your user.</div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Global search</h1>
+<form method="get" class="d-flex gap-2 mb-4"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search products, partners, orders, invoices and journals" aria-label="Search"><button class="btn btn-primary" type="submit">Search</button></form>
+{% if query and not results %}<p class="text-muted">No records matched “{{ query }}”.</p>{% endif %}
+{% for name, rows in results.items %}
+<div class="card mb-3"><div class="card-header">{{ name }}</div><div class="list-group list-group-flush">
+{% for row in rows %}<div class="list-group-item">{{ row }}</div>{% endfor %}
+</div></div>
+{% endfor %}
+{% endblock %}
