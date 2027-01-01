@@ -13,7 +13,7 @@ READ = ("workflow.view", "workflow.manage")
 MANAGE = "workflow.manage"
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def approvals(request):
     company = request.company
     pending = pending_approvals(request.user, company)
@@ -44,7 +44,7 @@ def approval_action(request, pk, action):
     return redirect("workflow_approvals")
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def history(request):
     company = request.company
     qs = WorkflowApproval.objects.filter(company=company).select_related("workflow", "requested_by", "acted_by", "assigned_role").order_by("-created_at")

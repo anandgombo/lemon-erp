@@ -102,7 +102,7 @@ def _clean_lines(formset):
     return cleaned
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def customer_list(request):
     qs = Customer.objects.filter(company=request.company).select_related("customer_group").order_by("name")
     query = (request.GET.get("q") or "").strip()
@@ -128,7 +128,7 @@ def customer_form(request, pk=None):
     return render(request, "sales/customer_form.html", {"form": form, "customer": customer})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def quotation_list(request):
     qs = SalesQuotation.objects.filter(company=request.company).select_related("customer").order_by("-quote_date", "-pk")
     status = request.GET.get("status", "")
@@ -166,7 +166,7 @@ def quotation_form(request, pk=None):
     return render(request, "sales/quotation_form.html", {"form": form, "formset": formset, "quotation": quotation})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def quotation_detail(request, pk):
     company = request.company
     quotation = get_object_or_404(SalesQuotation.objects.select_related("customer", "created_by").prefetch_related("lines__product"), pk=pk, company=company)
@@ -198,7 +198,7 @@ def quotation_action(request, pk, action):
     return redirect("sales_quotation_detail", pk=quotation.pk)
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def order_list(request):
     qs = SalesOrder.objects.filter(company=request.company).select_related("customer", "warehouse").order_by("-order_date", "-pk")
     status = request.GET.get("status", "")
@@ -239,7 +239,7 @@ def order_form(request, pk=None):
     return render(request, "sales/order_form.html", {"form": form, "formset": formset, "order": order})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def order_detail(request, pk):
     company = request.company
     order = get_object_or_404(SalesOrder.objects.select_related("customer", "warehouse", "confirmed_by", "created_by", "quotation").prefetch_related("lines__product"), pk=pk, company=company)
@@ -296,7 +296,7 @@ def order_action(request, pk, action):
     return redirect("sales_order_detail", pk=order.pk)
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def invoice_list(request):
     qs = CustomerInvoice.objects.filter(company=request.company).select_related("customer", "sales_order").order_by("-invoice_date", "-pk")
     status = request.GET.get("status", "")
@@ -307,7 +307,7 @@ def invoice_list(request):
     return render(request, "sales/invoices.html", {"page_obj": _page(request, qs), "status": status, "query": query, "statuses": CustomerInvoice.Status.choices})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def invoice_detail(request, pk):
     invoice = get_object_or_404(CustomerInvoice.objects.select_related("customer", "sales_order", "posted_by").prefetch_related("lines__product", "payments"), pk=pk, company=request.company)
     return render(request, "sales/invoice_detail.html", {"invoice": invoice, "lines": invoice.lines.all(), "payments": invoice.payments.order_by("-payment_date")})
@@ -329,7 +329,7 @@ def invoice_payment(request, pk):
     return render(request, "sales/payment_form.html", {"invoice": invoice, "form": form})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def payment_list(request):
     qs = CustomerPayment.objects.filter(company=request.company).select_related("customer", "invoice").order_by("-payment_date", "-pk")
     return render(request, "sales/payments.html", {"page_obj": _page(request, qs)})

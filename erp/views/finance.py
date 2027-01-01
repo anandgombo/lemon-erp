@@ -31,7 +31,7 @@ def _company(request):
     return request.company
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def account_list(request):
     company = _company(request)
     qs = MainAccount.objects.filter(company=company).order_by("number")
@@ -66,7 +66,7 @@ def account_form(request, pk=None):
     return render(request, "finance/account_form.html", {"form": form, "account": account})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def journal_list(request):
     company = _company(request)
     qs = Journal.objects.filter(company=company).select_related("created_by", "approved_by", "posted_by").order_by("-date", "-pk")
@@ -150,7 +150,7 @@ def journal_form(request, pk=None):
     return render(request, "finance/journal_form.html", {"form": form, "accounts": accounts, "rows": rows, "journal": journal})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def journal_detail(request, pk):
     company = _company(request)
     journal = get_object_or_404(Journal.objects.select_related("created_by", "approved_by", "posted_by").prefetch_related("lines__main_account"), pk=pk, company=company)
@@ -186,7 +186,7 @@ def journal_action(request, pk, action):
     return redirect("finance_journal_detail", pk=journal.pk)
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def trial_balance_view(request):
     company = _company(request)
     start, end = default_period(company)
@@ -196,7 +196,7 @@ def trial_balance_view(request):
     return render(request, "finance/trial_balance.html", {"report": report, "start": start, "end": end})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def profit_loss_view(request):
     company = _company(request)
     start, end = default_period(company)
@@ -206,7 +206,7 @@ def profit_loss_view(request):
     return render(request, "finance/profit_loss.html", {"report": report, "start": start, "end": end})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def balance_sheet_view(request):
     company = _company(request)
     as_of = parse_date(request.GET.get("as_of"), date.today())
@@ -214,7 +214,7 @@ def balance_sheet_view(request):
     return render(request, "finance/balance_sheet.html", {"report": report, "as_of": as_of})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def periods(request):
     company = _company(request)
     years = FiscalYear.objects.filter(company=company).prefetch_related("periods").order_by("-start_date")

@@ -20,7 +20,7 @@ def _page(request, qs, size=25):
     return Paginator(qs, size).get_page(request.GET.get("page"))
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def bom_list(request):
     qs = BOM.objects.filter(company=request.company).select_related("product").order_by("product__code", "-version")
     query = (request.GET.get("q") or "").strip()
@@ -50,19 +50,19 @@ def bom_form(request):
     return render(request, "manufacturing/bom_form.html", {"form": form, "formset": formset})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def bom_detail(request, pk):
     bom = get_object_or_404(BOM.objects.select_related("product", "created_by").prefetch_related("lines__component"), pk=pk, company=request.company)
     return render(request, "manufacturing/bom_detail.html", {"bom": bom, "lines": bom.lines.select_related("component"), "versions": BOM.objects.filter(company=bom.company, product=bom.product).order_by("-version")})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def route_list(request):
     qs = Route.objects.filter(company=request.company).select_related("product").prefetch_related("operations").order_by("product__code", "name")
     return render(request, "manufacturing/routes.html", {"routes": qs})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def production_list(request):
     qs = ProductionOrder.objects.filter(company=request.company).select_related("product", "warehouse").order_by("-created_at")
     status = request.GET.get("status", "")
@@ -89,7 +89,7 @@ def production_form(request):
     return render(request, "manufacturing/order_form.html", {"form": form})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def production_detail(request, pk):
     order = get_object_or_404(ProductionOrder.objects.select_related("product", "bom", "route", "warehouse", "created_by").prefetch_related("materials__product"), pk=pk, company=request.company)
     return render(request, "manufacturing/order_detail.html", {"order": order, "materials": order.materials.select_related("product", "bom_line"), "report_form": ProductionReportForm()})

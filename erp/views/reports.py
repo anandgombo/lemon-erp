@@ -26,7 +26,7 @@ def _filters(request):
     return {"start": start, "end": end, "warehouse": warehouse, "vendor": vendor, "customer": customer}
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def report_index(request):
     company = request.company
     filters = _filters(request)
@@ -39,7 +39,7 @@ def report_index(request):
     return render(request, "reports/index.html", context)
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def receivables(request):
     company = request.company
     today = timezone.localdate()
@@ -58,7 +58,7 @@ def receivables(request):
     return render(request, "reports/receivables.html", {"page_obj": Paginator(rows, 30).get_page(request.GET.get("page")), "totals": totals, "query": query, "total": sum(totals.values(), Decimal("0"))})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def payables(request):
     company = request.company
     today = timezone.localdate()
@@ -79,7 +79,7 @@ def payables(request):
     return render(request, "reports/payables.html", {"page_obj": Paginator(rows, 30).get_page(request.GET.get("page")), "totals": totals, "query": query, "total": sum(totals.values(), Decimal("0"))})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def stock_valuation(request):
     company = request.company
     warehouse = Warehouse.objects.filter(pk=request.GET.get("warehouse") or 0, company=company).first()
@@ -87,7 +87,7 @@ def stock_valuation(request):
     return render(request, "reports/stock_valuation.html", {"rows": rows, "total": sum((r["value"] for r in rows), Decimal("0")), "warehouse": warehouse, "warehouses": Warehouse.objects.filter(company=company).order_by("code")})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def purchase_sales(request):
     company = request.company
     filters = _filters(request)

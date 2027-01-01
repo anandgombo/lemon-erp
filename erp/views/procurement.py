@@ -79,7 +79,7 @@ def _search(qs, query, fields):
     return qs
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def vendor_list(request):
     qs = Vendor.objects.filter(company=request.company).select_related("vendor_group").order_by("name")
     query = (request.GET.get("q") or "").strip()
@@ -105,7 +105,7 @@ def vendor_form(request, pk=None):
     return render(request, "procurement/vendor_form.html", {"form": form, "vendor": vendor})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def requisition_list(request):
     qs = PurchaseRequisition.objects.filter(company=request.company).select_related("requested_by").order_by("-created_at")
     status = request.GET.get("status", "")
@@ -144,7 +144,7 @@ def requisition_form(request, pk=None):
     return render(request, "procurement/requisition_form.html", {"form": form, "formset": formset, "requisition": requisition})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def requisition_detail(request, pk):
     req = get_object_or_404(PurchaseRequisition.objects.select_related("requested_by").prefetch_related("lines__product"), pk=pk, company=request.company)
     approvals = current_approvals(req, "purchase_requisition")
@@ -163,7 +163,7 @@ def requisition_action(request, pk):
     return redirect("procurement_requisition_detail", pk=req.pk)
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def rfq_list(request):
     qs = RFQ.objects.filter(company=request.company).select_related("requisition").order_by("-created_at")
     query = (request.GET.get("q") or "").strip()
@@ -187,7 +187,7 @@ def rfq_form(request):
     return render(request, "procurement/rfq_form.html", {"form": form, "requisition": requisition})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def rfq_detail(request, pk):
     company = request.company
     rfq = get_object_or_404(RFQ.objects.select_related("requisition").prefetch_related("vendors", "quotations__vendor", "quotations__lines", "requisition__lines"), pk=pk, company=company)
@@ -238,7 +238,7 @@ def quotation_award(request, pk):
     return redirect("procurement_rfq_detail", pk=quotation.rfq_id)
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def po_list(request):
     qs = PurchaseOrder.objects.filter(company=request.company).select_related("vendor").order_by("-order_date", "-pk")
     status = request.GET.get("status", "")
@@ -278,7 +278,7 @@ def po_form(request, pk=None):
     return render(request, "procurement/po_form.html", {"form": form, "formset": formset, "po": po})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def po_detail(request, pk):
     company = request.company
     po = get_object_or_404(PurchaseOrder.objects.select_related("vendor", "requested_by", "approved_by").prefetch_related("lines__product", "receipts", "vendor_invoices"), pk=pk, company=company)
@@ -323,7 +323,7 @@ def po_receive(request, pk):
     return render(request, "procurement/receive.html", {"po": po, "form": form, "lines": po.lines.select_related("product", "warehouse")})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def receipt_list(request):
     qs = ProductReceipt.objects.filter(company=request.company).select_related("purchase_order", "purchase_order__vendor").order_by("-receipt_date", "-pk")
     query = (request.GET.get("q") or "").strip()
@@ -331,7 +331,7 @@ def receipt_list(request):
     return render(request, "procurement/product_receipts.html", {"page_obj": _page(request, qs), "query": query})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def invoice_list(request):
     qs = VendorInvoice.objects.filter(company=request.company).select_related("vendor", "purchase_order").order_by("-invoice_date", "-pk")
     status = request.GET.get("status", "")
@@ -361,7 +361,7 @@ def po_invoice(request, pk):
     return render(request, "procurement/invoice_form.html", {"po": po, "form": form})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def invoice_detail(request, pk):
     invoice = get_object_or_404(VendorInvoice.objects.select_related("vendor", "purchase_order", "approved_by", "posted_by").prefetch_related("lines__product", "lines__purchase_order_line", "payments"), pk=pk, company=request.company)
     approvals = current_approvals(invoice, "vendor_invoice")
@@ -403,7 +403,7 @@ def invoice_payment(request, pk):
     return render(request, "procurement/payment_form.html", {"invoice": invoice, "form": form})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def payment_list(request):
     qs = Payment.objects.filter(company=request.company).select_related("vendor", "invoice").order_by("-payment_date", "-pk")
     query = (request.GET.get("q") or "").strip()

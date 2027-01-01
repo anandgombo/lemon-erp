@@ -35,7 +35,7 @@ def _page(request, qs, size=25):
     return Paginator(qs, size).get_page(request.GET.get("page"))
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def warehouse_list(request):
     qs = Warehouse.objects.filter(company=request.company).prefetch_related("locations").order_by("code")
     return render(request, "inventory/warehouses.html", {"warehouses": qs})
@@ -59,7 +59,7 @@ def warehouse_form(request, pk=None):
     return render(request, "inventory/warehouse_form.html", {"form": form, "warehouse": warehouse})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def warehouse_detail(request, pk):
     warehouse = get_object_or_404(Warehouse.objects.prefetch_related("locations").select_related("manager"), pk=pk, company=request.company)
     return render(request, "inventory/warehouse_detail.html", {"warehouse": warehouse, "locations": warehouse.locations.order_by("code"), "position_rows": _positions(request.company, warehouse=warehouse)})
@@ -84,7 +84,7 @@ def location_form(request, warehouse_pk, pk=None):
     return render(request, "inventory/location_form.html", {"form": form, "warehouse": warehouse, "location": location})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def product_list(request):
     qs = Product.objects.filter(company=request.company).select_related("category", "uom").order_by("code")
     query = (request.GET.get("q") or "").strip()
@@ -135,7 +135,7 @@ def _positions(company, warehouse=None, query=""):
     return rows
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def on_hand(request):
     company = request.company
     warehouse = Warehouse.objects.filter(pk=request.GET.get("warehouse") or 0, company=company).first()
@@ -150,7 +150,7 @@ def on_hand(request):
     })
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def transaction_list(request):
     company = request.company
     qs = InventoryTransaction.objects.filter(company=company).select_related("product", "warehouse", "location", "created_by").order_by("-transaction_date", "-pk")
@@ -186,7 +186,7 @@ def adjustment_form(request):
     return render(request, "inventory/adjustment_form.html", {"form": form})
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def transfer_list(request):
     qs = StockTransfer.objects.filter(company=request.company).select_related("product", "from_warehouse", "to_warehouse").order_by("-created_at")
     return render(request, "inventory/transfers.html", {"page_obj": _page(request, qs)})
@@ -228,7 +228,7 @@ def transfer_complete(request, pk):
     return redirect("inventory_transfers")
 
 
-@require_perm(*READ)
+@require_perm(READ)
 def reservation_list(request):
     qs = InventoryReservation.objects.filter(company=request.company).select_related("product", "warehouse", "created_by").order_by("-created_at")
     status = request.GET.get("status", "")
