@@ -1,5 +1,10 @@
 # Lemon ERP
 
+**Live demo:** [lemon-erp-eicm.onrender.com](https://lemon-erp-eicm.onrender.com)
+
+> Hosted on Render's free plan — the first load after a period of inactivity can take 30–60 seconds to wake up.
+
+
 An independently developed, modular ERP web application inspired by enterprise Finance, Procurement, Inventory, Sales and Manufacturing business processes. Built with Django, Django REST Framework, Bootstrap 5 and Chart.js.
 
 > Status: work in progress. Authentication, dashboard, Chart of Accounts, General Journals, trial balance, profit & loss, balance sheet and fiscal periods are currently available in the web UI. Other domain models, services, views and routes exist, with templates still being completed.
