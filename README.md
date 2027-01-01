@@ -22,6 +22,10 @@ Demo credentials created by `seed_demo`:
 - Password: `admin123`
 - Legal entity: `LEMON`
 
+Additional demo role users are created with the same password: `finance.manager`, `procurement.manager`, `sales.manager`, `production.manager` and `warehouse.operator`.
+
+The idempotent seed also loads a realistic sample dataset for `LEMON`: 8 products, 2 warehouses, 3 vendors, 3 customers, 2 purchase orders (one invoiced and one partially received with a pending vendor invoice approval), 3 sales orders (two invoiced/part-paid and one draft), a BOM and production order, inventory transfers/reservations, balanced posted journals, and an approval workflow. Re-running `seed_demo` skips the sample dataset when it already exists.
+
 Change the demo password before using the project outside local development.
 
 ## Tests

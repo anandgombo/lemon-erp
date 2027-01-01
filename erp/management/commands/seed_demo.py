@@ -6,6 +6,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from erp.models import AccountingPeriod, Company, FiscalYear, MainAccount, Permission, Role, User
+from erp.services.demo_data import seed_demo_data
 
 
 PERMISSIONS = [
@@ -30,13 +31,17 @@ ACCOUNTS = [
     ("1010", "Bank", MainAccount.AccountType.ASSET, MainAccount.SystemRole.BANK),
     ("1200", "Accounts Receivable", MainAccount.AccountType.ASSET, MainAccount.SystemRole.AR),
     ("1300", "Inventory", MainAccount.AccountType.ASSET, MainAccount.SystemRole.INVENTORY),
+    ("1350", "Work in Process", MainAccount.AccountType.ASSET, MainAccount.SystemRole.WIP),
     ("1400", "Goods Received Not Invoiced", MainAccount.AccountType.LIABILITY, MainAccount.SystemRole.GRNI),
+    ("1500", "Input Tax Recoverable", MainAccount.AccountType.ASSET, MainAccount.SystemRole.INPUT_TAX),
     ("2100", "Accounts Payable", MainAccount.AccountType.LIABILITY, MainAccount.SystemRole.AP),
     ("2200", "Tax Payable", MainAccount.AccountType.LIABILITY, MainAccount.SystemRole.TAX_PAYABLE),
     ("3000", "Share Capital", MainAccount.AccountType.EQUITY, MainAccount.SystemRole.SHARE_CAPITAL),
     ("3100", "Retained Earnings", MainAccount.AccountType.EQUITY, MainAccount.SystemRole.RETAINED_EARNINGS),
     ("4000", "Sales Revenue", MainAccount.AccountType.REVENUE, MainAccount.SystemRole.SALES),
     ("5000", "Cost of Goods Sold", MainAccount.AccountType.EXPENSE, MainAccount.SystemRole.COGS),
+    ("5100", "Purchase Price Variance", MainAccount.AccountType.EXPENSE, MainAccount.SystemRole.PRICE_VARIANCE),
+    ("5200", "Production Cost Absorption", MainAccount.AccountType.EXPENSE, MainAccount.SystemRole.PRODUCTION_ABSORPTION),
     ("6000", "Operating Expenses", MainAccount.AccountType.EXPENSE, MainAccount.SystemRole.EXPENSE),
 ]
 
@@ -77,4 +82,5 @@ class Command(BaseCommand):
         for number, name, account_type, role in ACCOUNTS:
             MainAccount.objects.get_or_create(company=company, number=number, defaults={"name": name, "account_type": account_type, "system_role": role})
 
+        seed_demo_data(company, user, password, self.stdout)
         self.stdout.write(self.style.SUCCESS(f"Demo data ready: company LEMON, user {username}"))
