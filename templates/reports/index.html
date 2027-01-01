@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Reports &amp; Analysis{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Reports &amp; analysis</h1><p class="text-muted mb-0 small">{{ request.company.name }} · {{ filters.start }} to {{ filters.end }}</p></div>
+</div>
+<form method="get" class="card card-body mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-2"><label class="form-label small" for="r-start">From</label><input class="form-control form-control-sm" type="date" id="r-start" name="start" value="{{ filters.start|date:'Y-m-d' }}"></div>
+    <div class="col-md-2"><label class="form-label small" for="r-end">To</label><input class="form-control form-control-sm" type="date" id="r-end" name="end" value="{{ filters.end|date:'Y-m-d' }}"></div>
+    <div class="col-md-2"><label class="form-label small" for="r-wh">Warehouse</label><select class="form-select form-select-sm" id="r-wh" name="warehouse"><option value="">All warehouses</option>{% for w in choices.warehouses %}<option value="{{ w.pk }}" {% if filters.warehouse.pk == w.pk %}selected{% endif %}>{{ w.code }} · {{ w.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label small" for="r-vendor">Vendor</label><select class="form-select form-select-sm" id="r-vendor" name="vendor"><option value="">All vendors</option>{% for v in choices.vendors %}<option value="{{ v.pk }}" {% if filters.vendor.pk == v.pk %}selected{% endif %}>{{ v.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label small" for="r-customer">Customer</label><select class="form-select form-select-sm" id="r-customer" name="customer"><option value="">All customers</option>{% for c in choices.customers %}<option value="{{ c.pk }}" {% if filters.customer.pk == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button class="btn btn-primary btn-sm w-100" type="submit">Apply filters</button></div>
+  </div>
+</form>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Purchase orders</div><div class="h4 mb-0">{{ dashboard.po_count }}</div><div class="small text-muted">{{ dashboard.po_total }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Pending approvals</div><div class="h4 mb-0">{{ dashboard.pending_approvals }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Inventory value</div><div class="h4 mb-0">{{ dashboard.inventory_value }}</div><div class="small text-muted">{{ dashboard.low_stock_count }} low stock</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Sales revenue</div><div class="h4 mb-0">{{ dashboard.revenue }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Customer outstanding</div><div class="h5 mb-0">{{ dashboard.customer_outstanding }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Vendor outstanding</div><div class="h5 mb-0">{{ dashboard.vendor_outstanding }}</div></div></div></div>
+</div>
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a class="btn btn-outline-primary" href="{% url 'reports_receivables' %}">Receivables aging</a>
+  <a class="btn btn-outline-primary" href="{% url 'reports_payables' %}">Payables aging</a>
+  <a class="btn btn-outline-primary" href="{% url 'reports_stock_valuation' %}">Stock valuation</a>
+  <a class="btn btn-outline-primary" href="{% url 'reports_purchase_sales' %}">Purchase vs sales</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card"><div class="card-header">Monthly revenue and expenses</div><div class="card-body"><canvas id="monthlyChart" height="130" aria-label="Monthly revenue and expenses"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-header">Low stock products</div><div class="card-body"><ul class="list-unstyled mb-0">{% for row in dashboard.low_stock %}<li class="d-flex justify-content-between border-bottom py-1"><span>{{ row.product__code }} · {{ row.product__name }}</span><span class="text-danger">{{ row.on_hand }}</span></li>{% empty %}<li class="text-muted">No low stock items.</li>{% endfor %}</ul></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Purchase vs sales</div><div class="card-body"><canvas id="compareChart" height="150" aria-label="Purchase versus sales"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Production status</div><div class="card-body"><canvas id="productionChart" height="150" aria-label="Production status"></canvas></div></div></div>
+</div>
+{{ chart_data|json_script:"report-chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var el=document.getElementById('report-chart-data'); if(!el||!window.Chart) return;
+  var data=JSON.parse(el.textContent);
+  function draw(id,type,labels,datasets){var c=document.getElementById(id);if(!c)return;new Chart(c,{type:type,data:{labels:labels,datasets:datasets},options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:type==='bar'?{y:{beginAtZero:true}}:{}}});}
+  draw('monthlyChart','line',data.monthly.labels,[{label:'Revenue',data:data.monthly.revenue,borderColor:'#d4a017',backgroundColor:'rgba(212,160,23,.15)',tension:.3},{label:'Expenses',data:data.monthly.expense,borderColor:'#6c757d',tension:.3}]);
+  draw('compareChart','bar',data.compare.labels,[{label:'Purchases',data:data.compare.purchase,backgroundColor:'#8a6d1f'},{label:'Sales',data:data.compare.sales,backgroundColor:'#d4a017'}]);
+  draw('productionChart','bar',data.production.labels,[{label:'Orders',data:data.production.values,backgroundColor:'#5b8c5a'}]);
+})();
+</script>
+{% endblock %}

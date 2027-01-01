@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}New Production Order{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">New production order</h1><a class="btn btn-outline-secondary" href="{% url 'manufacturing_orders' %}">Back to orders</a></div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card mb-3"><div class="card-header">Production details</div><div class="card-body">{% include "partials/form_fields.html" %}</div></div>
+  <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Plan production order</button><a class="btn btn-outline-secondary" href="{% url 'manufacturing_orders' %}">Cancel</a></div>
+</form>
+{% endblock %}

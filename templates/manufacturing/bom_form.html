@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}New BOM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">New bill of materials</h1><a class="btn btn-outline-secondary" href="{% url 'manufacturing_boms' %}">Back to BOMs</a></div>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card mb-3"><div class="card-header">BOM header</div><div class="card-body">{% include "partials/form_fields.html" %}</div></div>
+  <div class="card mb-3"><div class="card-header">Component lines</div><div class="card-body">{% include "partials/formset.html" %}</div></div>
+  <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Create BOM</button><a class="btn btn-outline-secondary" href="{% url 'manufacturing_boms' %}">Cancel</a></div>
+</form>
+{% endblock %}

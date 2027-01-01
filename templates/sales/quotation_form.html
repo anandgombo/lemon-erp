@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{% if quotation %}Edit {{ quotation.number }}{% else %}New quotation{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{% if quotation %}Edit quotation {{ quotation.number }}{% else %}New sales quotation{% endif %}</h1>
+  <a class="btn btn-outline-secondary" href="{% if quotation %}{% url 'sales_quotation_detail' quotation.pk %}{% else %}{% url 'sales_quotations' %}{% endif %}">Back</a>
+</div>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="card mb-3"><div class="card-header">Quotation details</div><div class="card-body">{% include "partials/form_fields.html" %}</div></div>
+  <div class="card mb-3"><div class="card-header">Quotation lines</div><div class="card-body">{% include "partials/formset.html" %}</div></div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary" type="submit">{% if quotation %}Save changes{% else %}Create quotation{% endif %}</button>
+    <a class="btn btn-outline-secondary" href="{% if quotation %}{% url 'sales_quotation_detail' quotation.pk %}{% else %}{% url 'sales_quotations' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Vendor Payments{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Vendor Payments</h1><p class="text-muted mb-0 small">Payments posted against vendor invoices.</p></div>
+  <a class="btn btn-outline-primary" href="{% url 'procurement_invoices' %}">Vendor invoices</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Payment number, vendor or reference" aria-label="Search vendor payments"></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Search</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Payment</th><th>Date</th><th>Vendor</th><th>Invoice</th><th class="text-end">Amount</th><th>Method</th><th>Reference</th><th>Bank / cash account</th><th>Recorded by</th></tr></thead>
+  <tbody>
+  {% for p in page_obj %}<tr>
+    <td><strong>{{ p.number }}</strong></td>
+    <td>{{ p.payment_date }}</td>
+    <td>{{ p.vendor.vendor_code }} · {{ p.vendor.name }}</td>
+    <td>{% if p.invoice %}<a href="{% url 'procurement_invoice_detail' p.invoice.pk %}">{{ p.invoice.number }}</a>{% else %}—{% endif %}</td>
+    <td class="text-end">{{ p.amount }}</td>
+    <td>{{ p.get_method_display }}</td>
+    <td>{{ p.reference|default:"—" }}</td>
+    <td>{{ p.bank_account|default:"—" }}</td>
+    <td>{{ p.created_by|default:"—" }}</td>
+  </tr>{% empty %}<tr><td colspan="9" class="text-muted">No vendor payments found.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

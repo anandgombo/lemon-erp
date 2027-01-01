@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{% if product %}Edit product {{ product.code }}{% else %}New product{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">{% if product %}Edit product {{ product.code }}{% else %}New product{% endif %}</h1><p class="text-muted mb-0">Inventory item or service used on procurement, sales and production documents.</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'inventory_products' %}">Back to products</a>
+</div>
+<div class="card"><div class="card-body"><form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}
+<div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">Save product</button><a class="btn btn-outline-secondary" href="{% url 'inventory_products' %}">Cancel</a></div>
+</form></div></div>
+{% endblock %}

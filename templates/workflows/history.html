@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Approval History{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Approval history</h1><p class="text-muted mb-0 small">Complete workflow audit trail with comments and decisions.</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'workflow_approvals' %}">Pending approvals</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><select class="form-select" name="type" aria-label="Transaction type"><option value="">All transaction types</option>{% for value, label in types %}<option value="{{ value }}" {% if value == tx_type %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option>{% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Transaction</th><th>Type</th><th>Workflow / level</th><th>Requested by</th><th>Assigned to</th><th>Status</th><th>Acted by</th><th>Comments</th><th>Created</th></tr></thead>
+  <tbody>{% for a in page_obj %}<tr>
+    <td><strong>{{ a.object_number }}</strong></td><td>{{ a.get_transaction_type_display }}</td>
+    <td>{{ a.workflow.name }}<div class="small text-muted">Level {{ a.level_number }}: {{ a.level_name }}</div></td>
+    <td>{{ a.requested_by|default:"system" }}</td><td>{{ a.assigned_role.name|default:a.assigned_to|default:"—" }}</td>
+    <td><span class="badge {{ a.status|status_class }}">{{ a.status }}</span></td><td>{{ a.acted_by|default:"—" }}</td>
+    <td class="small">{{ a.rejection_reason|default:a.comments|default:"—" }}</td><td class="small">{{ a.created_at|date:"Y-m-d H:i" }}</td>
+  </tr>{% empty %}<tr><td colspan="9" class="text-muted">No approval records found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}RFQs &amp; Quotes{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">RFQs &amp; Quotes</h1><p class="text-muted mb-0 small">Request for quotations raised on approved requisitions, and vendor quotations.</p></div>
+  <a class="btn btn-outline-primary" href="{% url 'procurement_requisitions' %}?status=Approved">Approved requisitions</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="RFQ number or title" aria-label="Search RFQs"></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Search</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>RFQ</th><th>Title</th><th>Requisition</th><th>Deadline</th><th>Status</th><th class="text-end">Quotes</th><th></th></tr></thead>
+  <tbody>
+  {% for rfq in page_obj %}<tr>
+    <td><strong>{{ rfq.number }}</strong></td>
+    <td>{{ rfq.title }}</td>
+    <td>{% if rfq.requisition %}{{ rfq.requisition.number }} · {{ rfq.requisition.title }}{% else %}—{% endif %}</td>
+    <td>{{ rfq.deadline }}</td>
+    <td><span class="badge {{ rfq.status|status_class }}">{{ rfq.get_status_display }}</span></td>
+    <td class="text-end">{{ rfq.quotations.count }}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'procurement_rfq_detail' rfq.pk %}">Open</a></td>
+  </tr>{% empty %}<tr><td colspan="7" class="text-muted">No RFQs found. Raise one from an approved requisition.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

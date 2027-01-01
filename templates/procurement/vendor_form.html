@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{% if vendor %}Edit {{ vendor.vendor_code }}{% else %}New vendor{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{% if vendor %}Edit vendor {{ vendor.vendor_code }}{% else %}New vendor{% endif %}</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'procurement_vendors' %}">Back to vendors</a>
+</div>
+<div class="card"><div class="card-body">
+<form method="post" novalidate>{% csrf_token %}
+{% include "partials/form_fields.html" %}
+<div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">Save vendor</button><a class="btn btn-outline-secondary" href="{% url 'procurement_vendors' %}">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

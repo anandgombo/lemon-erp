@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Inventory Reservations{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Inventory reservations</h1><p class="text-muted mb-0 small">Stock held for sales orders, production orders and manual holds.</p></div>
+  {% if user|has_perm:"inventory.manage" %}<a class="btn btn-primary" href="{% url 'inventory_reservation_create' %}">New reservation</a>{% endif %}
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option>{% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>#</th><th>Product</th><th>Warehouse</th><th class="text-end">Quantity</th><th class="text-end">Consumed</th><th class="text-end">Remaining</th><th>Source</th><th>Reference</th><th>Status</th><th>Created</th><th></th></tr></thead>
+  <tbody>
+  {% for r in page_obj %}
+  <tr>
+    <td>#{{ r.pk }}</td>
+    <td><strong>{{ r.product.code }}</strong> · {{ r.product.name }}</td>
+    <td>{{ r.warehouse.code }} · {{ r.warehouse.name }}</td>
+    <td class="text-end">{{ r.quantity }}</td>
+    <td class="text-end">{{ r.consumed_quantity }}</td>
+    <td class="text-end">{{ r.remaining_quantity }}</td>
+    <td>{{ r.get_source_type_display }}</td>
+    <td>{{ r.source_number|default:"—" }}</td>
+    <td><span class="badge {{ r.status|status_class }}">{{ r.get_status_display }}</span></td>
+    <td>{{ r.created_at|date:"Y-m-d" }}{% if r.created_by %} · {{ r.created_by }}{% endif %}</td>
+    <td class="text-end">
+      {% if user|has_perm:"inventory.manage" and r.status == "Active" %}
+      <form method="post" action="{% url 'inventory_reservation_release' r.pk %}" class="d-inline" data-confirm="Release reservation #{{ r.pk }} and free {{ r.remaining_quantity }} {{ r.product.code }} in {{ r.warehouse.code }}?">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-secondary" type="submit">Release</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="11" class="text-muted">No reservations found.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -28,8 +28,31 @@ class DemoSeedTests(TestCase):
         self.assertIn("Sample ERP data ready", output.getvalue())
 
         self.client.force_login(User.objects.get(username="admin"))
-        for path in ("/", "/finance/journals/", "/finance/trial-balance/", "/audit-log/"):
-            self.assertEqual(self.client.get(path).status_code, 200, path)
+        pages = (
+            "/", "/search/?q=PO-0001", "/finance/accounts/", "/finance/journals/", "/finance/trial-balance/",
+            "/finance/profit-loss/", "/finance/balance-sheet/", "/finance/periods/", "/audit-log/",
+            "/procurement/vendors/", "/procurement/requisitions/", "/procurement/rfqs/", "/procurement/orders/",
+            "/procurement/receipts/", "/procurement/invoices/", "/procurement/payments/",
+            "/inventory/warehouses/", "/inventory/on-hand/", "/inventory/products/", "/inventory/transactions/",
+            "/inventory/transfers/", "/inventory/adjustments/new/", "/inventory/reservations/",
+            "/sales/customers/", "/sales/quotations/", "/sales/orders/", "/sales/invoices/", "/sales/payments/",
+            "/manufacturing/boms/", "/manufacturing/routes/", "/manufacturing/orders/",
+            "/workflow/approvals/", "/workflow/history/", "/reports/", "/reports/receivables/", "/reports/payables/",
+            "/reports/stock-valuation/", "/reports/purchase-sales/",
+            "/api/docs/", "/api/schema/", "/api/products/", "/api/purchase-orders/", "/api/reports/summary/",
+        )
+        for path in pages:
+            response = self.client.get(path, HTTP_HOST="localhost")
+            self.assertEqual(response.status_code, 200, path)
+        # Detail pages for demo documents.
+        po = PurchaseOrder.objects.filter(company=company).first()
+        order = SalesOrder.objects.filter(company=company).first()
+        production = ProductionOrder.objects.filter(company=company).first()
+        bom = BOM.objects.filter(company=company).first()
+        for path in (f"/procurement/orders/{po.pk}/", f"/procurement/orders/{po.pk}/receive/", f"/procurement/orders/{po.pk}/invoice/",
+                     f"/sales/orders/{order.pk}/", f"/manufacturing/orders/{production.pk}/", f"/manufacturing/boms/{bom.pk}/"):
+            response = self.client.get(path, HTTP_HOST="localhost")
+            self.assertEqual(response.status_code, 200, path)
 
         counts = {
             "products": Product.objects.count(), "vendors": Vendor.objects.count(),

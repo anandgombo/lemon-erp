@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Lemon ERP{% endblock %} Â· Lemon ERP</title>
+  <title>{% block title %}Lemon ERP{% endblock %} &middot; Lemon ERP</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
@@ -31,7 +31,7 @@
       <a class="nav-link {% if 'procurement_requisition' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_requisitions' %}"><span class="nav-ico">R</span> Requisitions</a>
       <a class="nav-link {% if 'rfq' in request.resolver_match.url_name or 'quotation' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_rfqs' %}"><span class="nav-ico">Q</span> RFQs &amp; Quotes</a>
       <a class="nav-link {% if 'procurement_po' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_pos' %}"><span class="nav-ico">P</span> Purchase Orders</a>
-      <a class="nav-link {% if 'procurement_receipt' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_pos' %}"><span class="nav-ico">G</span> Product Receipts</a>
+      <a class="nav-link {% if 'procurement_receipt' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_receipts' %}"><span class="nav-ico">G</span> Product Receipts</a>
       <a class="nav-link {% if 'procurement_invoice' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'procurement_invoices' %}"><span class="nav-ico">I</span> Vendor Invoices</a>
       <a class="nav-link {% if request.resolver_match.url_name == 'procurement_payments' %}active{% endif %}" href="{% url 'procurement_payments' %}"><span class="nav-ico">$</span> Vendor Payments</a>
       {% endif %}
@@ -58,15 +58,15 @@
       {% endif %}
       {% if nav.manufacturing %}
       <h6>Manufacturing</h6>
-      <a class="nav-link {% if 'mfg_bom' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'manufacturing_boms' %}"><span class="nav-ico">B</span> Bills of Materials</a>
+      <a class="nav-link {% if 'manufacturing_bom' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'manufacturing_boms' %}"><span class="nav-ico">B</span> Bills of Materials</a>
       <a class="nav-link {% if request.resolver_match.url_name == 'manufacturing_routes' %}active{% endif %}" href="{% url 'manufacturing_routes' %}"><span class="nav-ico">R</span> Routes &amp; Operations</a>
-      <a class="nav-link {% if 'mfg_production' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'manufacturing_orders' %}"><span class="nav-ico">P</span> Production Orders</a>
+      <a class="nav-link {% if 'manufacturing_order' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'manufacturing_orders' %}"><span class="nav-ico">P</span> Production Orders</a>
       {% endif %}
       {% if nav.workflow %}
       <h6>Workflow</h6>
       <a class="nav-link {% if request.resolver_match.url_name == 'workflow_approvals' %}active{% endif %}" href="{% url 'workflow_approvals' %}"><span class="nav-ico">A</span> Approvals {% if pending_count %}<span class="badge text-bg-warning ms-auto">{{ pending_count }}</span>{% endif %}</a>
       <a class="nav-link {% if request.resolver_match.url_name == 'workflow_history' %}active{% endif %}" href="{% url 'workflow_history' %}"><span class="nav-ico">H</span> Approval History</a>
-      <a class="nav-link {% if 'workflow_config' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'workflow_approvals' %}"><span class="nav-ico">C</span> Workflow Setup</a>
+      <a class="nav-link" href="{% url 'workflow_approvals' %}#workflow-setup"><span class="nav-ico">C</span> Workflow Setup</a>
       {% endif %}
       {% if nav.reports %}
       <h6>Insights</h6>
@@ -89,7 +89,7 @@
         {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
         <label class="visually-hidden" for="companySwitch">Legal entity</label>
         <select name="company_id" id="companySwitch" class="form-select form-select-sm" onchange="this.form.submit()" style="min-width:220px;min-height:38px">
-          {% for c in accessible_companies %}<option value="{{ c.id }}" {% if c.id == request.company.id %}selected{% endif %}>{{ c.code }} Â· {{ c.name }}</option>{% endfor %}
+          {% for c in accessible_companies %}<option value="{{ c.id }}" {% if c.id == request.company.id %}selected{% endif %}>{{ c.code }} &middot; {{ c.name }}</option>{% endfor %}
         </select>
       </form>
       {% endif %}
@@ -104,8 +104,8 @@
           </button>
           <div class="dropdown-menu dropdown-menu-end p-3" style="min-width:320px">
             <div class="fw-semibold mb-1">Pending approvals</div>
-            {% for a in notifications %}<a class="d-block small py-1" href="{% url 'workflow_approvals' %}">{{ a.object_number }} Â· {{ a.workflow.name }} <span class="text-muted">({{ a.requested_by|default:'system' }})</span></a>{% empty %}<div class="small text-muted mb-2">Nothing awaiting your decision.</div>{% endfor %}
-            {% if low_stock %}<hr class="my-2"><div class="fw-semibold mb-1">Low stock alerts</div>{% for row in low_stock %}<div class="small py-1">{{ row.product__code }} Â· {{ row.product__name }} <span class="text-danger">on hand {{ row.on_hand }}</span></div>{% endfor %}{% endif %}
+            {% for a in notifications %}<a class="d-block small py-1" href="{% url 'workflow_approvals' %}">{{ a.object_number }} &middot; {{ a.workflow.name }} <span class="text-muted">({{ a.requested_by|default:'system' }})</span></a>{% empty %}<div class="small text-muted mb-2">Nothing awaiting your decision.</div>{% endfor %}
+            {% if low_stock %}<hr class="my-2"><div class="fw-semibold mb-1">Low stock alerts</div>{% for row in low_stock %}<div class="small py-1">{{ row.product__code }} &middot; {{ row.product__name }} <span class="text-danger">on hand {{ row.on_hand }}</span></div>{% endfor %}{% endif %}
           </div>
         </div>
         <form method="post" action="{% url 'toggle_theme' %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit" title="Toggle light / dark theme">{{ user.theme|default:'light'|capfirst }}</button></form>

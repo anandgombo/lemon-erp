@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Vendor Invoices{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Vendor Invoices</h1><p class="text-muted mb-0 small">Three-way matched invoices against purchase orders and product receipts.</p></div>
+  <a class="btn btn-outline-primary" href="{% url 'procurement_payments' %}">Vendor payments</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Invoice number, vendor reference or vendor" aria-label="Search vendor invoices"></div>
+  <div class="col-md-3"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option>{% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Invoice</th><th>Vendor reference</th><th>Vendor</th><th>Purchase order</th><th>Invoice date</th><th>Due date</th><th class="text-end">Total</th><th class="text-end">Outstanding</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for inv in page_obj %}<tr>
+    <td><strong>{{ inv.number }}</strong></td>
+    <td>{{ inv.vendor_invoice_number }}</td>
+    <td>{{ inv.vendor.vendor_code }} · {{ inv.vendor.name }}</td>
+    <td>{% if inv.purchase_order %}{{ inv.purchase_order.number }}{% else %}—{% endif %}</td>
+    <td>{{ inv.invoice_date }}</td>
+    <td>{{ inv.due_date }}{% if inv.is_overdue %} <span class="badge st-danger">Overdue</span>{% endif %}</td>
+    <td class="text-end">{{ inv.total_amount }}</td>
+    <td class="text-end">{{ inv.outstanding_amount }}</td>
+    <td><span class="badge {{ inv.status|status_class }}">{{ inv.get_status_display }}</span></td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'procurement_invoice_detail' inv.pk %}">Open</a></td>
+  </tr>{% empty %}<tr><td colspan="10" class="text-muted">No vendor invoices found.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

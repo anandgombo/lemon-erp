@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Warehouse Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Warehouse dashboard</h1><p class="text-muted mb-0 small">Storage sites, locations and stock positions for {{ request.company.name }}.</p></div>
+  {% if user|has_perm:"inventory.manage" %}<a class="btn btn-primary" href="{% url 'inventory_warehouse_create' %}">New warehouse</a>{% endif %}
+</div>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Code</th><th>Name</th><th>Manager</th><th class="text-end">Locations</th><th>Negative stock</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for w in warehouses %}
+  <tr>
+    <td><strong>{{ w.code }}</strong></td>
+    <td>{{ w.name }}</td>
+    <td>{{ w.manager|default:"—" }}</td>
+    <td class="text-end">{{ w.locations.all|length }}</td>
+    <td>{{ w.allow_negative_stock|yesno:"Allowed,Blocked" }}</td>
+    <td><span class="badge {{ w.is_active|yesno:'st-ok,st-neutral' }}">{{ w.is_active|yesno:"Active,Inactive" }}</span></td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'inventory_warehouse_detail' w.pk %}">Open</a>{% if user|has_perm:"inventory.manage" %} <a class="btn btn-sm btn-outline-secondary" href="{% url 'inventory_warehouse_edit' w.pk %}">Edit</a>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="text-muted">No warehouses yet. Create your first warehouse to start tracking stock.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

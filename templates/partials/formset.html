@@ -6,7 +6,7 @@
       {% for field in formset.empty_form.visible_fields %}<th>{{ field.label }}</th>{% endfor %}
       <th>Remove</th>
     </tr></thead>
-    <tbody>
+    <tbody id="{{ formset.prefix }}Body">
       {% for f in formset %}
       <tr>
         {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
@@ -26,4 +26,5 @@
   {% for field in formset.empty_form.visible_fields %}<td>{{ field }}</td>{% endfor %}
   <td><span class="text-muted small">New</span></td>
 </tr></template>
-{% if formset.can_delete %}<p class="small text-muted">Tick <strong>Remove</strong> on saved lines you want to delete. Clear a row's fields to leave it unused.</p>{% endif %}
+<button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-add-row="{{ formset.prefix }}Body" data-template="{{ formset.prefix }}Empty" data-total="id_{{ formset.prefix }}-TOTAL_FORMS">Add line</button>
+{% if formset.can_delete %}<p class="small text-muted mt-2">Tick <strong>Remove</strong> on saved lines you want to delete. Clear a row's fields to leave it unused.</p>{% endif %}

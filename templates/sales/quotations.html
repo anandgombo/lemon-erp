@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Sales Quotations{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Sales Quotations</h1><p class="text-muted mb-0 small">Send quotes to customers and convert accepted ones to orders.</p></div>
+  {% if user|has_perm:"sales.manage" %}<a class="btn btn-primary" href="{% url 'sales_quotation_create' %}">New quotation</a>{% endif %}
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option>{% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Number</th><th>Customer</th><th>Quote date</th><th>Valid until</th><th class="text-end">Total</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for q in page_obj %}<tr>
+    <td><strong>{{ q.number }}</strong></td><td>{{ q.customer.name }}</td>
+    <td>{{ q.quote_date }}</td><td>{{ q.valid_until }}</td>
+    <td class="text-end">{{ q.total_amount }}</td>
+    <td><span class="badge {{ q.status|status_class }}">{{ q.status }}</span></td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'sales_quotation_detail' q.pk %}">Open</a></td>
+  </tr>{% empty %}<tr><td colspan="7" class="text-muted">No sales quotations found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

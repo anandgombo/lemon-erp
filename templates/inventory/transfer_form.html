@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}New Stock Transfer{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">New stock transfer</h1><p class="text-muted mb-0 small">Create a draft transfer, then complete it from the transfers list to move stock.</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'inventory_transfers' %}">Back to transfers</a>
+</div>
+<div class="card"><div class="card-body">
+  <form method="post" action="{% url 'inventory_transfer_create' %}" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}
+    <div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">Create draft transfer</button><a class="btn btn-outline-secondary" href="{% url 'inventory_transfers' %}">Cancel</a></div>
+  </form>
+</div></div>
+<p class="small text-muted mt-3 mb-0">Source and destination warehouses must differ. A location, when chosen, must belong to its warehouse.</p>
+{% endblock %}

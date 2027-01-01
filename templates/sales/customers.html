@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Customers</h1><p class="text-muted mb-0 small">Master data for sales quotations, orders and invoices.</p></div>
+  {% if user|has_perm:"sales.manage" %}<a class="btn btn-primary" href="{% url 'sales_customer_create' %}">New customer</a>{% endif %}
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Code, name or email" aria-label="Search customers"></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Code</th><th>Name</th><th>Group</th><th>Contact</th><th>Email</th><th>Phone</th><th>Currency</th><th class="text-end">Credit limit</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for c in page_obj %}<tr>
+    <td><strong>{{ c.customer_code }}</strong></td><td>{{ c.name }}</td>
+    <td>{{ c.customer_group.name|default:"—" }}</td>
+    <td>{{ c.contact_person|default:"—" }}</td><td>{{ c.email|default:"—" }}</td><td>{{ c.phone|default:"—" }}</td>
+    <td>{{ c.currency }}</td><td class="text-end">{{ c.credit_limit }}</td>
+    <td><span class="badge {{ c.is_active|yesno:'text-bg-success,text-bg-secondary' }}">{{ c.is_active|yesno:"Active,Inactive" }}</span>{% if c.on_hold %} <span class="badge {{ 'On Hold'|status_class }}">On Hold</span>{% endif %}</td>
+    <td class="text-end">{% if user|has_perm:"sales.manage" %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'sales_customer_edit' c.pk %}">Edit</a>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="10" class="text-muted">No customers found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

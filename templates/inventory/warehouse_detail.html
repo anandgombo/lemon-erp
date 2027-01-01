@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Warehouse {{ warehouse.code }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Warehouse {{ warehouse.code }} · {{ warehouse.name }}</h1><p class="text-muted mb-0">{{ request.company.name }}</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'inventory_warehouses' %}">Back to warehouses</a>
+    {% if user|has_perm:"inventory.manage" %}<a class="btn btn-outline-secondary" href="{% url 'inventory_warehouse_edit' warehouse.pk %}">Edit warehouse</a><a class="btn btn-primary" href="{% url 'inventory_location_create' warehouse.pk %}">New location</a>{% endif %}
+  </div>
+</div>
+<div class="card mb-3"><div class="card-body row g-3">
+  <div class="col-md-3"><div class="small text-muted">Code</div><div>{{ warehouse.code }}</div></div>
+  <div class="col-md-3"><div class="small text-muted">Name</div><div>{{ warehouse.name }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Manager</div><div>{{ warehouse.manager|default:"—" }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Negative stock</div><div>{{ warehouse.allow_negative_stock|yesno:"Allowed,Blocked" }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Status</div><span class="badge {{ warehouse.is_active|yesno:'st-ok,st-neutral' }}">{{ warehouse.is_active|yesno:"Active,Inactive" }}</span></div>
+  {% if warehouse.address %}<div class="col-12"><div class="small text-muted">Address</div><div>{{ warehouse.address|linebreaksbr }}</div></div>{% endif %}
+</div></div>
+
+<div class="card mb-3"><div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2"><span>Locations</span><a class="btn btn-sm btn-outline-secondary" href="{% url 'inventory_on_hand' %}?warehouse={{ warehouse.pk }}">On-hand for this warehouse</a></div>
+<div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for location in locations %}
+  <tr>
+    <td><strong>{{ location.code }}</strong></td>
+    <td>{{ location.name|default:"—" }}</td>
+    <td>{{ location.get_location_type_display }}</td>
+    <td><span class="badge {{ location.is_active|yesno:'st-ok,st-neutral' }}">{{ location.is_active|yesno:"Active,Inactive" }}</span></td>
+    <td class="text-end">{% if user|has_perm:"inventory.manage" %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'inventory_location_edit' warehouse.pk location.pk %}">Edit</a>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="5" class="text-muted">No locations defined for this warehouse.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+
+<div class="card"><div class="card-header">Stock position</div><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Product</th><th class="text-end">Physical</th><th class="text-end">Reserved</th><th class="text-end">Available physical</th><th class="text-end">Ordered</th><th class="text-end">Available for reservation</th><th class="text-end">Reorder point</th><th></th></tr></thead>
+  <tbody>
+  {% for row in position_rows %}
+  <tr>
+    <td><strong>{{ row.product.code }}</strong> · {{ row.product.name }}</td>
+    <td class="text-end">{{ row.physical }}</td>
+    <td class="text-end">{{ row.reserved }}</td>
+    <td class="text-end">{{ row.available_physical }}</td>
+    <td class="text-end">{{ row.ordered }}</td>
+    <td class="text-end">{{ row.available_for_reservation }}</td>
+    <td class="text-end">{{ row.reorder_point }}{% if row.reorder_point and row.physical <= row.reorder_point %} <span class="badge st-warn">Low</span>{% endif %}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'inventory_transactions' %}?warehouse={{ warehouse.pk }}&amp;q={{ row.product.code|urlencode }}">Movements</a></td>
+  </tr>
+  {% empty %}<tr><td colspan="8" class="text-muted">No stock has been recorded in this warehouse yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

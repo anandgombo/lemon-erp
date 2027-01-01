@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{% if customer %}Edit {{ customer.customer_code }}{% else %}New customer{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{% if customer %}Edit customer {{ customer.customer_code }}{% else %}New customer{% endif %}</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'sales_customers' %}">Back to customers</a>
+</div>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="card mb-3"><div class="card-header">Customer details</div><div class="card-body">{% include "partials/form_fields.html" %}</div></div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary" type="submit">{% if customer %}Save changes{% else %}Create customer{% endif %}</button>
+    <a class="btn btn-outline-secondary" href="{% url 'sales_customers' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

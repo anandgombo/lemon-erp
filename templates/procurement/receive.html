@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Receive {{ po.number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Receive goods for {{ po.number }}</h1><p class="text-muted mb-0">{{ po.vendor.vendor_code }} · {{ po.vendor.name }} · <span class="badge {{ po.status|status_class }}">{{ po.get_status_display }}</span></p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'procurement_po_detail' po.pk %}">Back to purchase order</a>
+</div>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="card mb-3"><div class="card-header">Receipt details</div><div class="card-body">{% include "partials/form_fields.html" %}</div></div>
+  <div class="card mb-3">
+    <div class="card-header">Quantities to receive</div>
+    <div class="card-body">
+      <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>#</th><th>Product</th><th>Warehouse</th><th class="text-end">Ordered</th><th class="text-end">Received</th><th class="text-end">Remaining</th><th style="min-width:140px">Receive now</th></tr></thead>
+        <tbody>
+        {% for l in lines %}<tr>
+          <td>{{ l.line_number }}</td>
+          <td>{{ l.product.code }} · {{ l.product.name }}</td>
+          <td>{{ l.warehouse.code }} · {{ l.warehouse.name }}</td>
+          <td class="text-end">{{ l.quantity }} {{ l.product.uom.code }}</td>
+          <td class="text-end">{{ l.received_quantity }}</td>
+          <td class="text-end">{{ l.remaining_receipt_quantity }}</td>
+          <td>
+            <label class="visually-hidden" for="qty-{{ l.pk }}">Quantity to receive for {{ l.product.code }}</label>
+            <input class="form-control" id="qty-{{ l.pk }}" type="number" step="0.001" min="0" max="{{ l.remaining_receipt_quantity }}" name="qty_{{ l.pk }}" placeholder="0.000"{% if l.remaining_receipt_quantity <= 0 %} disabled{% endif %}>
+          </td>
+        </tr>{% empty %}<tr><td colspan="7" class="text-muted">This purchase order has no lines to receive.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+      <p class="small text-muted mb-0">Leave a line blank to receive nothing on it. Posting updates stock, clears the goods-received-not-invoiced accrual and moves the order to Partially Received or Received.</p>
+    </div>
+  </div>
+  <div class="d-flex gap-2"><button class="btn btn-success" type="submit">Post product receipt</button><a class="btn btn-outline-secondary" href="{% url 'procurement_po_detail' po.pk %}">Cancel</a></div>
+</form>
+{% endblock %}

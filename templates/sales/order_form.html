@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{% if order %}Edit {{ order.number }}{% else %}New sales order{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{% if order %}Edit sales order {{ order.number }}{% else %}New sales order{% endif %}</h1>
+  <a class="btn btn-outline-secondary" href="{% if order %}{% url 'sales_order_detail' order.pk %}{% else %}{% url 'sales_orders' %}{% endif %}">Back</a>
+</div>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="card mb-3"><div class="card-header">Order details</div><div class="card-body">{% include "partials/form_fields.html" %}</div></div>
+  <div class="card mb-3"><div class="card-header">Order lines</div><div class="card-body">{% include "partials/formset.html" %}</div></div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary" type="submit">{% if order %}Save changes{% else %}Create sales order{% endif %}</button>
+    <a class="btn btn-outline-secondary" href="{% if order %}{% url 'sales_order_detail' order.pk %}{% else %}{% url 'sales_orders' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

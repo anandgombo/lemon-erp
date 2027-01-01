@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Pay invoice {{ invoice.number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Record vendor payment</h1><p class="text-muted mb-0">Invoice {{ invoice.number }} · reference {{ invoice.vendor_invoice_number }} · {{ invoice.vendor.name }}</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'procurement_invoice_detail' invoice.pk %}">Back to invoice</a>
+</div>
+<div class="card mb-3"><div class="card-body row g-3">
+  <div class="col-md-2"><div class="small text-muted">Vendor</div><div>{{ invoice.vendor.vendor_code }} · {{ invoice.vendor.name }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Invoice date</div><div>{{ invoice.invoice_date }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Due date</div><div>{{ invoice.due_date }}{% if invoice.is_overdue %} <span class="badge st-danger">Overdue</span>{% endif %}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Status</div><span class="badge {{ invoice.status|status_class }}">{{ invoice.get_status_display }}</span></div>
+  <div class="col-md-2"><div class="small text-muted">Total</div><div>{{ invoice.total_amount }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Outstanding</div><div class="fw-semibold">{{ invoice.outstanding_amount }}</div></div>
+</div></div>
+<div class="card"><div class="card-body">
+<form method="post" novalidate>{% csrf_token %}
+{% include "partials/form_fields.html" %}
+<p class="small text-muted mb-0">The payment cannot exceed the outstanding amount. Leave the bank account blank to use the company's default bank or cash account for the chosen method.</p>
+<div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">Record payment</button><a class="btn btn-outline-secondary" href="{% url 'procurement_invoice_detail' invoice.pk %}">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

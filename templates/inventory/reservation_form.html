@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}New Reservation{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">New manual reservation</h1><p class="text-muted mb-0 small">Reserve available stock in a warehouse without a sales or production order.</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'inventory_reservations' %}">Back to reservations</a>
+</div>
+<div class="card"><div class="card-body">
+  <form method="post" action="{% url 'inventory_reservation_create' %}" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}
+    <div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">Create reservation</button><a class="btn btn-outline-secondary" href="{% url 'inventory_reservations' %}">Cancel</a></div>
+  </form>
+</div></div>
+<p class="small text-muted mt-3 mb-0">The quantity cannot exceed the stock available for reservation in the selected warehouse.</p>
+{% endblock %}

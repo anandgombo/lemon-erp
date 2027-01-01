@@ -1,0 +1,115 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Sales order {{ order.number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Sales order {{ order.number }}</h1><p class="text-muted mb-0">{{ order.customer.name }}</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'sales_orders' %}">Back to orders</a>
+</div>
+<div class="card mb-3"><div class="card-body row g-3">
+  <div class="col-md-3"><div class="small text-muted">Customer</div><div>{{ order.customer.name }}</div></div>
+  <div class="col-md-3"><div class="small text-muted">Warehouse</div><div>{{ order.warehouse.code }} &middot; {{ order.warehouse.name }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Order date</div><div>{{ order.order_date }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Requested date</div><div>{{ order.requested_date }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Status</div><span class="badge {{ order.status|status_class }}">{{ order.status }}</span></div>
+  <div class="col-md-3"><div class="small text-muted">Quotation</div><div>{% if order.quotation %}<a href="{% url 'sales_quotation_detail' order.quotation.pk %}">{{ order.quotation.number }}</a>{% else %}&mdash;{% endif %}</div></div>
+  <div class="col-md-3"><div class="small text-muted">Created by</div><div>{{ order.created_by|default:"—" }}</div></div>
+  <div class="col-md-3"><div class="small text-muted">Confirmed by</div><div>{{ order.confirmed_by|default:"—" }}</div></div>
+  <div class="col-md-3"><div class="small text-muted">Customer status</div><div>{% if order.customer.is_active and not order.customer.on_hold %}Active{% else %}<span class="text-danger">On hold / inactive</span>{% endif %}</div></div>
+  {% if order.notes %}<div class="col-12"><div class="small text-muted">Notes</div><div>{{ order.notes|linebreaksbr }}</div></div>{% endif %}
+</div></div>
+<div class="card mb-3"><div class="card-header">Order lines</div><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>#</th><th>Product</th><th>Description</th><th class="text-end">Quantity</th><th class="text-end">Unit price</th><th class="text-end">Tax %</th><th class="text-end">Line total</th><th class="text-end">Tax</th></tr></thead>
+  <tbody>{% for l in lines %}<tr>
+    <td>{{ l.line_number }}</td><td>{{ l.product.code }} &middot; {{ l.product.name }}</td>
+    <td>{{ l.description|default:"—" }}</td><td class="text-end">{{ l.quantity }}</td>
+    <td class="text-end">{{ l.unit_price }}</td><td class="text-end">{{ l.tax_rate }}</td>
+    <td class="text-end">{{ l.line_total }}</td><td class="text-end">{{ l.tax_amount }}</td>
+  </tr>{% empty %}<tr><td colspan="8" class="text-muted">No lines on this order.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<div class="card mb-3"><div class="card-body row g-2 justify-content-end text-end">
+  <div class="col-md-3"><div class="small text-muted">Subtotal</div><div>{{ order.subtotal }}</div></div>
+  <div class="col-md-3"><div class="small text-muted">Tax</div><div>{{ order.tax_amount }}</div></div>
+  <div class="col-md-3"><div class="small text-muted">Total</div><div class="h5 mb-0">{{ order.total_amount }}</div></div>
+</div></div>
+
+{% if pick %}
+<div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center">
+  <span>Pick list {{ pick.number }}</span><span class="badge {{ pick.status|status_class }}">{{ pick.status }}</span></div>
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Product</th><th>Location</th><th class="text-end">Quantity</th><th class="text-end">Picked</th></tr></thead>
+    <tbody>{% for pl in pick_lines %}<tr>
+      <td>{{ pl.product.code }} &middot; {{ pl.product.name }}</td><td>{{ pl.location.code }}</td>
+      <td class="text-end">{{ pl.quantity }}</td><td class="text-end">{{ pl.picked_quantity }}</td>
+    </tr>{% empty %}<tr><td colspan="4" class="text-muted">No pick lines.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="card-body small text-muted border-top">Created by {{ pick.created_by|default:"—" }}{% if pick.picked_by %} &middot; Picked by {{ pick.picked_by }}{% endif %}{% if pick.packed_by %} &middot; Packed by {{ pick.packed_by }}{% endif %}</div>
+</div>
+{% endif %}
+
+{% if shipment %}
+<div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center">
+  <span>Shipment {{ shipment.number }}</span><span class="badge {{ shipment.status|status_class }}">{{ shipment.status }}</span></div>
+  <div class="card-body row g-3">
+    <div class="col-md-3"><div class="small text-muted">Shipment date</div><div>{{ shipment.shipment_date }}</div></div>
+    <div class="col-md-3"><div class="small text-muted">Carrier</div><div>{{ shipment.carrier|default:"—" }}</div></div>
+    <div class="col-md-3"><div class="small text-muted">Tracking number</div><div>{{ shipment.tracking_number|default:"—" }}</div></div>
+    <div class="col-md-3"><div class="small text-muted">Shipped by</div><div>{{ shipment.shipped_by|default:"—" }}</div></div>
+  </div>
+</div>
+{% endif %}
+
+{% if invoice %}
+<div class="card mb-3"><div class="card-header">Invoice</div><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <span>Customer invoice <strong>{{ invoice.number }}</strong> <span class="badge {{ invoice.status|status_class }}">{{ invoice.status }}</span></span>
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'sales_invoice_detail' invoice.pk %}">Open invoice</a>
+</div></div>
+{% endif %}
+
+{% if user|has_perm:"sales.manage" %}
+<div class="card mb-3"><div class="card-header">Order actions</div><div class="card-body d-flex flex-wrap gap-2 align-items-end">
+  {% if order.status == "Draft" %}
+    <a class="btn btn-outline-secondary" href="{% url 'sales_order_edit' order.pk %}">Edit draft</a>
+    <form method="post" action="{% url 'sales_order_action' order.pk 'confirm' %}" data-confirm="Confirm this sales order, check credit and reserve stock?">{% csrf_token %}<button class="btn btn-primary" type="submit">Confirm order</button></form>
+    <form method="post" action="{% url 'sales_order_action' order.pk 'cancel' %}" data-confirm="Cancel this sales order?">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">Cancel order</button></form>
+  {% elif order.status == "Confirmed" %}
+    <form method="post" action="{% url 'sales_order_action' order.pk 'pick' %}" data-confirm="Create a pick list from available warehouse locations?">{% csrf_token %}<button class="btn btn-primary" type="submit">Create pick list</button></form>
+    <form method="post" action="{% url 'sales_order_action' order.pk 'cancel' %}" data-confirm="Cancel this sales order and release stock reservations?">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">Cancel order</button></form>
+  {% elif order.status == "Picking" and pick %}
+    <form method="post" action="{% url 'sales_order_action' order.pk 'complete_pick' %}" data-confirm="Mark all pick lines as picked and stage goods for packing?">{% csrf_token %}<input type="hidden" name="pick_id" value="{{ pick.pk }}"><button class="btn btn-primary" type="submit">Complete pick</button></form>
+  {% elif order.status == "Picked" and pick %}
+    <form method="post" action="{% url 'sales_order_action' order.pk 'pack' %}" data-confirm="Complete packing, issue stock and post COGS?">{% csrf_token %}<input type="hidden" name="pick_id" value="{{ pick.pk }}"><button class="btn btn-success" type="submit">Complete packing</button></form>
+  {% endif %}
+  {% if order.status == "Invoiced" and invoice %}
+    <a class="btn btn-outline-secondary" href="{% url 'sales_invoice_detail' invoice.pk %}">View invoice</a>
+  {% endif %}
+</div></div>
+{% endif %}
+
+{% if user|has_perm:"sales.manage" and order.status == "Packed" and shipment_form %}
+<div class="card mb-3"><div class="card-header">Ship order</div><div class="card-body">
+  <form method="post" action="{% url 'sales_order_action' order.pk 'ship' %}" data-confirm="Confirm shipment for this order?">
+    {% csrf_token %}
+    <div class="row g-3 align-items-end">
+      {% for field in shipment_form.visible_fields %}
+      <div class="col-md-4"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+      {% endfor %}
+      <div class="col-md-12"><button class="btn btn-primary" type="submit">Confirm shipment</button></div>
+    </div>
+  </form>
+</div></div>
+{% endif %}
+
+{% if user|has_perm:"sales.manage" and order.status == "Shipped" and not invoice and invoice_form %}
+<div class="card mb-3"><div class="card-header">Create customer invoice</div><div class="card-body">
+  <form method="post" action="{% url 'sales_order_action' order.pk 'invoice' %}" data-confirm="Create and post the customer invoice for this order?">
+    {% csrf_token %}
+    <div class="row g-3 align-items-end">
+      {% for field in invoice_form.visible_fields %}
+      <div class="col-md-4"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>{{ field }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+      {% endfor %}
+      <div class="col-md-12"><button class="btn btn-success" type="submit">Post invoice</button></div>
+    </div>
+  </form>
+</div></div>
+{% endif %}
+{% endblock %}

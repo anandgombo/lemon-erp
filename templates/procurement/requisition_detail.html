@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Requisition {{ requisition.number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Requisition {{ requisition.number }}</h1><p class="text-muted mb-0">{{ requisition.title }}</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'procurement_requisitions' %}">Back to requisitions</a>
+</div>
+<div class="card mb-3"><div class="card-body row g-3">
+  <div class="col-md-3"><div class="small text-muted">Title</div><div>{{ requisition.title }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Department</div><div>{{ requisition.department|default:"—" }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Required by</div><div>{{ requisition.required_date }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Requested by</div><div>{{ requisition.requested_by|default:"—" }}</div></div>
+  <div class="col-md-3"><div class="small text-muted">Status</div><span class="badge {{ requisition.status|status_class }}">{{ requisition.get_status_display }}</span></div>
+  <div class="col-md-2"><div class="small text-muted">Created</div><div>{{ requisition.created_at|date:"Y-m-d H:i" }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Submitted</div><div>{{ requisition.submitted_at|date:"Y-m-d H:i"|default:"—" }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Approved</div><div>{{ requisition.approved_at|date:"Y-m-d H:i"|default:"—" }}</div></div>
+  <div class="col-md-3"><div class="small text-muted">Estimated total</div><div class="fw-semibold">{{ requisition.total_estimated }}</div></div>
+  {% if requisition.justification %}<div class="col-12"><div class="small text-muted">Justification</div><div>{{ requisition.justification|linebreaksbr }}</div></div>{% endif %}
+</div></div>
+
+<div class="card mb-3"><div class="card-header">Lines</div><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>#</th><th>Product</th><th>Description</th><th class="text-end">Quantity</th><th class="text-end">Estimated unit price</th><th class="text-end">Estimated total</th></tr></thead>
+  <tbody>
+  {% for l in lines %}<tr>
+    <td>{{ l.line_number }}</td>
+    <td>{{ l.product.code }} · {{ l.product.name }}</td>
+    <td>{{ l.description|default:"—" }}</td>
+    <td class="text-end">{{ l.quantity }} {{ l.product.uom.code }}</td>
+    <td class="text-end">{{ l.estimated_unit_price }}</td>
+    <td class="text-end">{{ l.line_total }}</td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-muted">No lines defined.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+
+{% if approvals %}<div class="card mb-3"><div class="card-header">Approval progress</div><ul class="list-group list-group-flush">
+  {% for a in approvals %}<li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+    <span>Level {{ a.level_number }}: {{ a.level_name }}{% if a.assigned_role %} · {{ a.assigned_role }}{% elif a.assigned_to %} · {{ a.assigned_to }}{% endif %}
+      {% if a.comments %}<div class="small text-muted">{{ a.comments }}</div>{% endif %}</span>
+    <span class="badge {{ a.status|status_class }} align-self-start">{{ a.status }}</span>
+  </li>{% endfor %}
+</ul></div>{% endif %}
+
+<div class="d-flex flex-wrap gap-2">
+  {% if user|has_perm:"procurement.manage" %}
+    {% if requisition.is_editable %}<a class="btn btn-outline-secondary" href="{% url 'procurement_requisition_edit' requisition.pk %}">Edit draft</a>{% endif %}
+    {% if requisition.status == "Draft" or requisition.status == "Rejected" %}
+    <form method="post" action="{% url 'procurement_requisition_submit' requisition.pk %}" data-confirm="Submit this requisition for approval?">{% csrf_token %}<button class="btn btn-primary" type="submit">Submit for approval</button></form>
+    {% endif %}
+    {% if requisition.status == "Approved" %}<a class="btn btn-success" href="{% url 'procurement_rfq_create' %}?requisition={{ requisition.pk }}">Create RFQ</a>{% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'procurement_pos' %}?q={{ requisition.number|urlencode }}">Purchase orders</a>
+  {% endif %}
+  {% if can_approve %}<a class="btn btn-warning" href="{% url 'workflow_approvals' %}">You can approve this — open approvals</a>{% endif %}
+</div>
+{% endblock %}

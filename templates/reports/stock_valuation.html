@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Stock Valuation{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Stock valuation</h1><p class="text-muted mb-0 small">Weighted-average inventory value by product and warehouse.</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'reports_index' %}">Back to reports</a>
+</div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <form method="get" class="d-flex gap-2 align-items-end">
+    <div><label class="form-label small mb-1" for="v-wh">Warehouse</label><select class="form-select form-select-sm" id="v-wh" name="warehouse"><option value="">All warehouses</option>{% for w in warehouses %}<option value="{{ w.pk }}" {% if warehouse.pk == w.pk %}selected{% endif %}>{{ w.code }} · {{ w.name }}</option>{% endfor %}</select></div>
+    <button class="btn btn-sm btn-outline-primary" type="submit">Filter</button>
+  </form>
+  <div class="card"><div class="card-body py-2 px-3"><span class="small text-muted">Total inventory value</span> <strong class="ms-2">{{ total }}</strong></div></div>
+</div>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Warehouse</th><th>Product</th><th class="text-end">On hand</th><th class="text-end">Average cost</th><th class="text-end">Last cost</th><th class="text-end">Inventory value</th></tr></thead>
+  <tbody>{% for row in rows %}<tr>
+    <td>{{ row.warehouse.code }} · {{ row.warehouse.name }}</td><td><strong>{{ row.product.code }}</strong> · {{ row.product.name }}</td>
+    <td class="text-end">{{ row.quantity }}</td><td class="text-end">{{ row.average_cost }}</td><td class="text-end">{{ row.last_cost }}</td><td class="text-end fw-semibold">{{ row.value }}</td>
+  </tr>{% empty %}<tr><td colspan="6" class="text-muted">No stock transactions found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

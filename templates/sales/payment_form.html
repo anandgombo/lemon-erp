@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Record receipt {{ invoice.number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Record customer receipt</h1>
+  <a class="btn btn-outline-secondary" href="{% url 'sales_invoice_detail' invoice.pk %}">Back to invoice</a>
+</div>
+<div class="card mb-3"><div class="card-body row g-3">
+  <div class="col-md-3"><div class="small text-muted">Invoice</div><div><a href="{% url 'sales_invoice_detail' invoice.pk %}">{{ invoice.number }}</a></div></div>
+  <div class="col-md-3"><div class="small text-muted">Customer</div><div>{{ invoice.customer.name }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Total</div><div>{{ invoice.total_amount }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Paid</div><div>{{ invoice.paid_amount }}</div></div>
+  <div class="col-md-2"><div class="small text-muted">Outstanding</div><div class="h5 mb-0">{{ invoice.outstanding_amount }}</div></div>
+</div></div>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="card mb-3"><div class="card-header">Receipt details</div><div class="card-body">{% include "partials/form_fields.html" %}</div></div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Record receipt</button>
+    <a class="btn btn-outline-secondary" href="{% url 'sales_invoice_detail' invoice.pk %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -281,11 +281,11 @@ def po_form(request, pk=None):
 @require_perm(*READ)
 def po_detail(request, pk):
     company = request.company
-    po = get_object_or_404(PurchaseOrder.objects.select_related("vendor", "requested_by", "approved_by").prefetch_related("lines__product", "receipts", "invoices"), pk=pk, company=company)
+    po = get_object_or_404(PurchaseOrder.objects.select_related("vendor", "requested_by", "approved_by").prefetch_related("lines__product", "receipts", "vendor_invoices"), pk=pk, company=company)
     approvals = current_approvals(po, "purchase_order")
     return render(request, "procurement/po_detail.html", {
         "po": po, "lines": po.lines.select_related("product", "warehouse"), "receipts": po.receipts.order_by("-created_at"),
-        "invoices": po.invoices.order_by("-created_at"), "approvals": approvals,
+        "invoices": po.vendor_invoices.order_by("-created_at"), "approvals": approvals,
         "can_approve": any(approval_eligibility(a, request.user)[0] for a in approvals),
         "can_receive": po.is_receivable, "can_invoice": po.is_invoiceable,
     })
@@ -321,6 +321,14 @@ def po_receive(request, pk):
         except ValidationError as exc:
             view_error(request, exc)
     return render(request, "procurement/receive.html", {"po": po, "form": form, "lines": po.lines.select_related("product", "warehouse")})
+
+
+@require_perm(*READ)
+def receipt_list(request):
+    qs = ProductReceipt.objects.filter(company=request.company).select_related("purchase_order", "purchase_order__vendor").order_by("-receipt_date", "-pk")
+    query = (request.GET.get("q") or "").strip()
+    qs = _search(qs, query, ["number", "purchase_order__number", "purchase_order__vendor__name"])
+    return render(request, "procurement/product_receipts.html", {"page_obj": _page(request, qs), "query": query})
 
 
 @require_perm(*READ)

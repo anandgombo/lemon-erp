@@ -43,12 +43,14 @@ def report_index(request):
 def receivables(request):
     company = request.company
     today = timezone.localdate()
-    qs = CustomerInvoice.objects.filter(company=company, outstanding_amount__gt=0).select_related("customer").order_by("due_date")
+    qs = CustomerInvoice.objects.filter(company=company, status__in=[CustomerInvoice.Status.POSTED, CustomerInvoice.Status.PARTIALLY_PAID]).select_related("customer").order_by("due_date")
     query = (request.GET.get("q") or "").strip()
     if query:
         qs = qs.filter(customer__name__icontains=query)
     rows = []
     for inv in qs:
+        if inv.outstanding_amount <= 0:
+            continue
         overdue = max((today - inv.due_date).days, 0)
         bucket = "Current" if overdue == 0 else ("1-30 days" if overdue <= 30 else ("31-60 days" if overdue <= 60 else ("61-90 days" if overdue <= 90 else "90+ days")))
         rows.append({"invoice": inv, "customer": inv.customer, "overdue_days": overdue, "bucket": bucket})

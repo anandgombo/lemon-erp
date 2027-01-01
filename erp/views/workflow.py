@@ -56,5 +56,5 @@ def history(request):
         qs = qs.filter(status=status)
     return render(request, "workflows/history.html", {
         "page_obj": Paginator(qs, 30).get_page(request.GET.get("page")), "tx_type": tx_type, "status": status,
-        "types": WorkflowApproval.TransactionType.choices, "statuses": WorkflowApproval.Status.choices,
+        "types": Workflow.TransactionType.choices, "statuses": WorkflowApproval.Status.choices,
     })

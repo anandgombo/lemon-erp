@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Production Orders{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Production Orders</h1><p class="text-muted mb-0 small">Plan, release, report and complete manufacturing orders.</p></div>
+  {% if user|has_perm:"manufacturing.manage" %}<a class="btn btn-primary" href="{% url 'manufacturing_order_create' %}">New production order</a>{% endif %}
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Order, product code or name" aria-label="Search production orders"></div>
+  <div class="col-md-3"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option>{% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Order</th><th>Product</th><th class="text-end">Quantity</th><th class="text-end">Reported</th><th>Status</th><th>Planned start</th><th>Planned end</th><th></th></tr></thead>
+  <tbody>{% for order in page_obj %}<tr>
+    <td><strong>{{ order.number }}</strong></td><td>{{ order.product.code }} · {{ order.product.name }}</td>
+    <td class="text-end">{{ order.quantity }}</td><td class="text-end">{{ order.reported_quantity }}</td>
+    <td><span class="badge {{ order.status|status_class }}">{{ order.status }}</span></td>
+    <td>{{ order.planned_start }}</td><td>{{ order.planned_end }}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'manufacturing_order_detail' order.pk %}">Open</a></td>
+  </tr>{% empty %}<tr><td colspan="8" class="text-muted">No production orders found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

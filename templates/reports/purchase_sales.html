@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Purchase vs Sales{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Purchase vs sales</h1><p class="text-muted mb-0 small">{{ request.company.name }} · {{ filters.start }} to {{ filters.end }}</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'reports_index' %}">Back to reports</a>
+</div>
+<form method="get" class="card card-body mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-2"><label class="form-label small" for="p-start">From</label><input class="form-control form-control-sm" type="date" id="p-start" name="start" value="{{ filters.start|date:'Y-m-d' }}"></div>
+    <div class="col-md-2"><label class="form-label small" for="p-end">To</label><input class="form-control form-control-sm" type="date" id="p-end" name="end" value="{{ filters.end|date:'Y-m-d' }}"></div>
+    <div class="col-md-2"><label class="form-label small" for="p-wh">Warehouse</label><select class="form-select form-select-sm" id="p-wh" name="warehouse"><option value="">All warehouses</option>{% for w in choices.warehouses %}<option value="{{ w.pk }}" {% if filters.warehouse.pk == w.pk %}selected{% endif %}>{{ w.code }} · {{ w.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label small" for="p-vendor">Vendor</label><select class="form-select form-select-sm" id="p-vendor" name="vendor"><option value="">All vendors</option>{% for v in choices.vendors %}<option value="{{ v.pk }}" {% if filters.vendor.pk == v.pk %}selected{% endif %}>{{ v.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label small" for="p-customer">Customer</label><select class="form-select form-select-sm" id="p-customer" name="customer"><option value="">All customers</option>{% for c in choices.customers %}<option value="{{ c.pk }}" {% if filters.customer.pk == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button class="btn btn-primary btn-sm w-100" type="submit">Apply filters</button></div>
+  </div>
+</form>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Purchase orders</div><div class="h4 mb-0">{{ dashboard.po_count }}</div><div class="small text-muted">{{ dashboard.po_total }}</div></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Sales revenue</div><div class="h4 mb-0">{{ dashboard.revenue }}</div></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Customer outstanding</div><div class="h5 mb-0">{{ dashboard.customer_outstanding }}</div></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Vendor outstanding</div><div class="h5 mb-0">{{ dashboard.vendor_outstanding }}</div></div></div></div>
+</div>
+<div class="card"><div class="card-header">Monthly purchases vs sales</div><div class="card-body"><canvas id="compareChart" height="110" aria-label="Purchase versus sales"></canvas></div></div>
+{{ chart_data|json_script:"purchase-sales-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var el=document.getElementById('purchase-sales-data'); if(!el||!window.Chart) return;
+  var data=JSON.parse(el.textContent).compare, c=document.getElementById('compareChart'); if(!c) return;
+  new Chart(c,{type:'bar',data:{labels:data.labels,datasets:[{label:'Purchases',data:data.purchase,backgroundColor:'#8a6d1f'},{label:'Sales',data:data.sales,backgroundColor:'#d4a017'}]},options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true}}}});
+})();
+</script>
+{% endblock %}

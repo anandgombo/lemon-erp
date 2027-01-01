@@ -63,7 +63,7 @@ def ordered_quantity(product, warehouse):
 
     rows = PurchaseOrderLine.objects.filter(
         purchase_order__company_id=product.company_id,
-        purchase_order__warehouse=warehouse,
+        warehouse=warehouse,
         purchase_order__status__in=[PurchaseOrder.Status.APPROVED, PurchaseOrder.Status.CONFIRMED, PurchaseOrder.Status.PARTIALLY_RECEIVED],
         product=product,
     ).values_list("quantity", "received_quantity")

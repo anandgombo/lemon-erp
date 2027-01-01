@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}On-hand &amp; Valuation{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">On-hand &amp; valuation</h1><p class="text-muted mb-0 small">Physical, reserved and available quantities with weighted-average inventory value.</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if user|has_perm:"inventory.manage" %}<a class="btn btn-outline-secondary" href="{% url 'inventory_adjustment_create' %}">Stock adjustment</a><a class="btn btn-primary" href="{% url 'inventory_transfer_create' %}">New transfer</a>{% endif %}
+  </div>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Product code or name" aria-label="Search products"></div>
+  <div class="col-md-3"><select class="form-select" name="warehouse" aria-label="Warehouse"><option value="">All warehouses</option>{% for w in warehouses %}<option value="{{ w.pk }}" {% if warehouse.pk == w.pk %}selected{% endif %}>{{ w.code }} · {{ w.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+</form>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Stock positions</div><div class="h4 mb-0">{{ page_obj.paginator.count }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Warehouse</div><div class="h5 mb-0">{% if warehouse %}{{ warehouse.code }} · {{ warehouse.name }}{% else %}All warehouses{% endif %}</div></div></div></div>
+  <div class="col-12 col-lg-6"><div class="card h-100"><div class="card-body"><div class="small text-muted">Total inventory value{% if warehouse %} in {{ warehouse.code }}{% endif %}</div><div class="h4 mb-0">{{ total_value }}</div></div></div></div>
+</div>
+<div class="card mb-4"><div class="card-header">Stock on hand</div><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Warehouse</th><th>Product</th><th class="text-end">Physical</th><th class="text-end">Reserved</th><th class="text-end">Available physical</th><th class="text-end">Ordered</th><th class="text-end">Available for reservation</th><th class="text-end">Reorder point</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    <td>{{ row.warehouse.code }} · {{ row.warehouse.name }}</td>
+    <td><strong>{{ row.product.code }}</strong> · {{ row.product.name }}</td>
+    <td class="text-end">{{ row.physical }}</td>
+    <td class="text-end">{{ row.reserved }}</td>
+    <td class="text-end">{{ row.available_physical }}</td>
+    <td class="text-end">{{ row.ordered }}</td>
+    <td class="text-end">{{ row.available_for_reservation }}</td>
+    <td class="text-end">{{ row.reorder_point }}{% if row.reorder_point and row.physical <= row.reorder_point %} <span class="badge st-warn">Low</span>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="8" class="text-muted">No stock positions found for this filter.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% include "partials/pagination.html" %}
+
+<div class="card"><div class="card-header">Inventory valuation by warehouse</div><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Warehouse</th><th>Product</th><th class="text-end">On hand</th><th class="text-end">Average cost</th><th class="text-end">Last cost</th><th class="text-end">Inventory value</th></tr></thead>
+  <tbody>
+  {% for v in valuation %}
+  <tr>
+    <td>{{ v.warehouse.code }} · {{ v.warehouse.name }}</td>
+    <td><strong>{{ v.product.code }}</strong> · {{ v.product.name }}</td>
+    <td class="text-end">{{ v.quantity }}</td>
+    <td class="text-end">{{ v.average_cost }}</td>
+    <td class="text-end">{{ v.last_cost }}</td>
+    <td class="text-end fw-semibold">{{ v.value }}</td>
+  </tr>
+  {% empty %}<tr><td colspan="6" class="text-muted">No stock transactions found.</td></tr>{% endfor %}
+  </tbody>
+  {% if valuation %}<tfoot><tr><th colspan="5" class="text-end">Total</th><th class="text-end">{{ total_value }}</th></tr></tfoot>{% endif %}
+</table></div></div>
+{% endblock %}

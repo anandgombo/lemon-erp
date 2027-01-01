@@ -56,6 +56,18 @@ The test suite currently covers login/dashboard smoke paths plus finance journal
 - `templates/` – Bootstrap-based templates
 - `static/` – local CSS, JS and vendored Bootstrap/Chart.js assets
 
+## REST API
+
+Read-only REST endpoints are available under `/api/` and are documented with Swagger UI at `/api/docs/` (ReDoc at `/api/redoc/`, OpenAPI schema at `/api/schema/`).
+
+- All endpoints require a signed-in session and return only records for the user's active company.
+- Access is checked against the same module permissions (`inventory.view`, `procurement.view`, `sales.view`, `finance.view`, `manufacturing.view`, `reports.view`) used by the web UI.
+- Collections support pagination (`page`, `page_size`), search (`search`), ordering (`ordering`) and field filters.
+- `GET /api/reports/summary/` returns dashboard totals and accepts `start`, `end`, `warehouse`, `vendor` and `customer`.
+- Write operations stay in the ERP service layer (posting, approvals, three-way matching, stock movements), so business rules cannot be bypassed through the API.
+
+Collections: `products`, `vendors`, `customers`, `warehouses`, `inventory/transactions`, `inventory/reservations`, `purchase-requisitions`, `purchase-orders`, `product-receipts`, `vendor-invoices`, `sales-orders`, `customer-invoices`, `journals`, `boms`, `production-orders`.
+
 ## Environment variables
 
 Copy `.env.example` to `.env` for local overrides. Never commit a real `.env` or production secrets.
@@ -64,7 +76,7 @@ Copy `.env.example` to `.env` for local overrides. Never commit a real `.env` or
 
 The repository includes:
 
-- `render.yaml` – Render Blueprint with a free Python web service and PostgreSQL database
+- `render.yaml` – Render Blueprint with a free Python web service (demo data on SQLite; set `DB_ENGINE=postgres` and the `DB_*` variables to use an external PostgreSQL database)
 - `build.sh` – installs dependencies, collects static files, runs migrations and optionally seeds demo data
 - `Dockerfile` – portable Gunicorn image for container hosts
 - `/health/` – public liveness endpoint used by the deployment health check

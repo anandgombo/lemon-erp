@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{% if po %}Edit {{ po.number }}{% else %}New purchase order{% endif %}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{% if po %}Edit purchase order {{ po.number }}{% else %}New purchase order{% endif %}</h1>
+  <a class="btn btn-outline-secondary" href="{% if po %}{% url 'procurement_po_detail' po.pk %}{% else %}{% url 'procurement_pos' %}{% endif %}">Cancel</a>
+</div>
+<form method="post" novalidate>{% csrf_token %}
+  <div class="card mb-3"><div class="card-header">Order details</div><div class="card-body">{% include "partials/form_fields.html" %}</div></div>
+  <div class="card mb-3">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>Order lines</span>
+      <button class="btn btn-sm btn-outline-secondary" type="button" data-add-row="linesBody" data-template="linesEmpty" data-total="id_lines-TOTAL_FORMS">Add line</button>
+    </div>
+    <div class="card-body">
+      {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+      {{ formset.management_form }}
+      <div class="table-responsive"><table class="table align-middle" id="linesTable">
+        <thead><tr><th style="min-width:220px">Product</th><th>Description</th><th style="min-width:110px">Quantity</th><th style="min-width:130px">Unit price</th><th style="min-width:90px">Tax %</th><th style="min-width:160px">Warehouse</th><th>Remove</th></tr></thead>
+        <tbody id="linesBody">
+        {% for f in formset %}
+          <tr>
+            {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+            <td>{{ f.product }}{% for error in f.product.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</td>
+            <td>{{ f.description }}{% for error in f.description.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</td>
+            <td>{{ f.quantity }}{% for error in f.quantity.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</td>
+            <td>{{ f.unit_price }}{% for error in f.unit_price.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</td>
+            <td>{{ f.tax_rate }}{% for error in f.tax_rate.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</td>
+            <td>{{ f.warehouse }}{% for error in f.warehouse.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</td>
+            <td><label class="visually-hidden" for="{{ f.DELETE.id_for_label }}">Remove line</label>{{ f.DELETE }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <template id="linesEmpty"><tr>
+        {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+        <td>{{ formset.empty_form.product }}</td>
+        <td>{{ formset.empty_form.description }}</td>
+        <td>{{ formset.empty_form.quantity }}</td>
+        <td>{{ formset.empty_form.unit_price }}</td>
+        <td>{{ formset.empty_form.tax_rate }}</td>
+        <td>{{ formset.empty_form.warehouse }}</td>
+        <td><span class="text-muted small">New</span></td>
+      </tr></template>
+      <p class="small text-muted mb-0">Tick <strong>Remove</strong> on saved lines you want to delete. Clear a row's fields to leave it unused. Totals are recalculated when the order is saved.</p>
+    </div>
+  </div>
+  <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Save purchase order</button><a class="btn btn-outline-secondary" href="{% if po %}{% url 'procurement_po_detail' po.pk %}{% else %}{% url 'procurement_pos' %}{% endif %}">Cancel</a></div>
+</form>
+{% endblock %}

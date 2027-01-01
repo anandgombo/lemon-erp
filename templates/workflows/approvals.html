@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Pending approvals</h1><p class="text-muted mb-0 small">Review transactions assigned to your role. You cannot approve your own requests.</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'workflow_history' %}">Approval history</a>
+</div>
+<div class="card mb-4"><div class="card-header">Awaiting your decision</div><div class="list-group list-group-flush">
+{% for approval in pending %}
+  <div class="list-group-item py-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div><strong>{{ approval.object_number }}</strong> · {{ approval.workflow.name }}<div class="small text-muted">Level {{ approval.level_number }}: {{ approval.level_name }} · Requested by {{ approval.requested_by|default:"system" }} · {{ approval.created_at|date:"Y-m-d H:i" }}</div></div>
+      <span class="badge {{ approval.status|status_class }} align-self-start">{{ approval.status }}</span>
+    </div>
+    {% if user|has_perm:"workflow.manage" %}
+    <form method="post" action="{% url 'workflow_approval_action' approval.pk 'approve' %}" class="row g-2 mt-2 align-items-end">
+      {% csrf_token %}
+      <div class="col-md-8"><label class="form-label small mb-1" for="comments-{{ approval.pk }}">Approval comments</label><input class="form-control form-control-sm" id="comments-{{ approval.pk }}" name="comments" maxlength="500" placeholder="Optional comment"></div>
+      <div class="col-md-4 d-flex gap-2"><button class="btn btn-sm btn-success" type="submit">Approve</button><button class="btn btn-sm btn-outline-danger" type="submit" formaction="{% url 'workflow_approval_action' approval.pk 'reject' %}" formnovalidate>Reject</button></div>
+    </form>
+    <div class="form-text">Rejection requires a reason in the comments field.</div>
+    {% endif %}
+  </div>
+{% empty %}<div class="list-group-item text-muted py-4">Nothing awaiting your decision.</div>{% endfor %}
+</div></div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Recent decisions</div><div class="list-group list-group-flush">
+    {% for a in history %}<div class="list-group-item"><div class="d-flex justify-content-between gap-2"><span><strong>{{ a.object_number }}</strong> · {{ a.workflow.name }}</span><span class="badge {{ a.status|status_class }}">{{ a.status }}</span></div><div class="small text-muted">{{ a.acted_by|default:"—" }} · {{ a.acted_at|date:"Y-m-d H:i" }}{% if a.rejection_reason %} · Reason: {{ a.rejection_reason }}{% elif a.comments %} · {{ a.comments }}{% endif %}</div></div>
+    {% empty %}<div class="list-group-item text-muted">No decisions yet.</div>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-6" id="workflow-setup"><div class="card h-100"><div class="card-header">Workflow setup</div><div class="list-group list-group-flush">
+    {% for workflow in workflows %}<div class="list-group-item"><div class="d-flex justify-content-between gap-2"><span><strong>{{ workflow.name }}</strong> · {{ workflow.get_transaction_type_display }}</span><span class="badge {{ workflow.is_active|yesno:'st-ok,st-neutral' }}">{{ workflow.is_active|yesno:"Active,Inactive" }}</span></div>
+      <ol class="small mb-0 mt-2 ps-3">{% for level in workflow.levels.all %}<li>Level {{ level.level_number }}: {{ level.name }} — {{ level.role.name|default:level.specific_user|default:"Unassigned" }}</li>{% empty %}<li class="text-muted">No approval levels configured.</li>{% endfor %}</ol>
+    </div>{% empty %}<div class="list-group-item text-muted">No active workflows configured.</div>{% endfor %}
+  </div></div></div>
+</div>
+{% endblock %}

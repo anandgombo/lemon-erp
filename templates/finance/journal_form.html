@@ -9,20 +9,20 @@
 <thead><tr><th style="min-width:220px">Main account</th><th>Description</th><th style="min-width:130px">Debit</th><th style="min-width:130px">Credit</th><th></th></tr></thead>
 <tbody>
 {% for row in rows %}<tr>
-<td><select class="form-select" name="account" aria-label="Main account"><option value="">Select account</option>{% for a in accounts %}<option value="{{ a.pk }}" {% if row.account == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.number }} Â· {{ a.name }}</option>{% endfor %}</select></td>
+<td><select class="form-select" name="account" aria-label="Main account"><option value="">Select account</option>{% for a in accounts %}<option value="{{ a.pk }}" {% if row.account == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.number }} &middot; {{ a.name }}</option>{% endfor %}</select></td>
 <td><input class="form-control" type="text" name="description" value="{{ row.description|default:'' }}" maxlength="255" aria-label="Line description"></td>
 <td><input class="form-control" type="number" name="debit" value="{{ row.debit|default:'' }}" step="0.01" min="0" aria-label="Debit"></td>
 <td><input class="form-control" type="number" name="credit" value="{{ row.credit|default:'' }}" step="0.01" min="0" aria-label="Credit"></td>
 <td><button class="btn btn-sm btn-outline-danger remove-line" type="button" aria-label="Remove line">Remove</button></td>
 </tr>{% endfor %}
 </tbody></table></div>
-<p class="mb-1">Total debit: <strong id="totalDebit">0.00</strong> Â· Total credit: <strong id="totalCredit">0.00</strong></p>
-<p class="small mb-0"><span id="balanceState"></span> Â· Each line must have either a debit or a credit, and totals must match before posting.</p>
+<p class="mb-1">Total debit: <strong id="totalDebit">0.00</strong> &middot; Total credit: <strong id="totalCredit">0.00</strong></p>
+<p class="small mb-0"><span id="balanceState"></span> &middot; Each line must have either a debit or a credit, and totals must match before posting.</p>
 </div></div>
 <div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">Save draft</button><a class="btn btn-outline-secondary" href="{% if journal %}{% url 'finance_journal_detail' journal.pk %}{% else %}{% url 'finance_journals' %}{% endif %}">Cancel</a></div>
 </form>
 <template id="journalLineTemplate"><tr>
-<td><select class="form-select" name="account" aria-label="Main account"><option value="">Select account</option>{% for a in accounts %}<option value="{{ a.pk }}">{{ a.number }} Â· {{ a.name }}</option>{% endfor %}</select></td>
+<td><select class="form-select" name="account" aria-label="Main account"><option value="">Select account</option>{% for a in accounts %}<option value="{{ a.pk }}">{{ a.number }} &middot; {{ a.name }}</option>{% endfor %}</select></td>
 <td><input class="form-control" type="text" name="description" maxlength="255" aria-label="Line description"></td>
 <td><input class="form-control" type="number" name="debit" step="0.01" min="0" aria-label="Debit"></td>
 <td><input class="form-control" type="number" name="credit" step="0.01" min="0" aria-label="Credit"></td>

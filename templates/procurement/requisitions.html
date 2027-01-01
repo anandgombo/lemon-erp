@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Purchase Requisitions{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Purchase Requisitions</h1><p class="text-muted mb-0 small">Requests for goods and services routed through approval.</p></div>
+  {% if user|has_perm:"procurement.manage" %}<a class="btn btn-primary" href="{% url 'procurement_requisition_create' %}">New requisition</a>{% endif %}
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Number, title or department" aria-label="Search requisitions"></div>
+  <div class="col-md-3"><select class="form-select" name="status" aria-label="Status"><option value="">All statuses</option>{% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Number</th><th>Title</th><th>Department</th><th>Required by</th><th>Requested by</th><th class="text-end">Estimated total</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for r in page_obj %}<tr>
+    <td><strong>{{ r.number }}</strong></td>
+    <td>{{ r.title }}</td>
+    <td>{{ r.department|default:"—" }}</td>
+    <td>{{ r.required_date }}</td>
+    <td>{{ r.requested_by|default:"—" }}</td>
+    <td class="text-end">{{ r.total_estimated }}</td>
+    <td><span class="badge {{ r.status|status_class }}">{{ r.get_status_display }}</span></td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'procurement_requisition_detail' r.pk %}">Open</a></td>
+  </tr>{% empty %}<tr><td colspan="8" class="text-muted">No purchase requisitions found.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

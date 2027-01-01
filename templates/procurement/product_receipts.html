@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load erp_tags %}
+{% block title %}Product Receipts{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Product Receipts</h1><p class="text-muted mb-0 small">Goods received against purchase orders; posting increases on-hand stock and records the GRNI accrual.</p></div>
+  <a class="btn btn-outline-primary" href="{% url 'procurement_pos' %}">Purchase orders</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5"><input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Receipt number, purchase order or vendor" aria-label="Search product receipts"></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Search</button></div>
+</form>
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Receipt</th><th>Purchase order</th><th>Vendor</th><th>Receipt date</th><th class="text-end">Quantity</th><th>Status</th><th>Posted</th><th></th></tr></thead>
+  <tbody>
+  {% for receipt in page_obj %}<tr>
+    <td><strong>{{ receipt.number }}</strong></td>
+    <td>{{ receipt.purchase_order.number }}</td>
+    <td>{{ receipt.purchase_order.vendor.vendor_code }} &middot; {{ receipt.purchase_order.vendor.name }}</td>
+    <td>{{ receipt.receipt_date }}</td>
+    <td class="text-end">{{ receipt.total_quantity }}</td>
+    <td><span class="badge {{ receipt.status|status_class }}">{{ receipt.get_status_display }}</span></td>
+    <td>{{ receipt.posted_at|date:"Y-m-d H:i"|default:"-" }}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'procurement_po_detail' receipt.purchase_order.pk %}">Open PO</a></td>
+  </tr>{% empty %}<tr><td colspan="8" class="text-muted">No product receipts found.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

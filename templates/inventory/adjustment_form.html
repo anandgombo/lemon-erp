@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Stock Adjustment{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="h3 mb-0">Stock adjustment</h1><p class="text-muted mb-0 small">Post an immediate increase or decrease with a reason. Negative stock is refused unless the warehouse allows it.</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'inventory_transactions' %}">Stock movements</a>
+</div>
+<div class="card"><div class="card-body">
+  <form method="post" action="{% url 'inventory_adjustment_create' %}" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}
+    <div class="d-flex gap-2 mt-3"><button class="btn btn-primary" type="submit">Post adjustment</button><a class="btn btn-outline-secondary" href="{% url 'inventory_transactions' %}">Cancel</a></div>
+  </form>
+</div></div>
+<p class="small text-muted mt-3 mb-0">The location must belong to the selected warehouse. Use a positive quantity to increase stock and a negative quantity to reduce it.</p>
+{% endblock %}
