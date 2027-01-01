@@ -15,6 +15,11 @@ class SmokeTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Lemon ERP")
 
+    def test_health_endpoint_is_public(self):
+        response = self.client.get(reverse("health"))
+        self.assertEqual(response.status_code, 200)
+        self.assertJSONEqual(response.content, {"status": "ok", "service": "lemon-erp"})
+
     def test_root_requires_login(self):
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 302)

@@ -1,4 +1,5 @@
-﻿from datetime import date
+﻿import os
+from datetime import date
 from decimal import Decimal
 
 from django.core.management.base import BaseCommand
@@ -55,9 +56,11 @@ class Command(BaseCommand):
 
         company, _ = Company.objects.get_or_create(code="LEMON", defaults={"name": "Lemon Industries Pvt. Ltd.", "legal_name": "Lemon Industries Private Limited", "currency": "INR"})
 
-        user, created = User.objects.get_or_create(username="admin", defaults={"email": "admin@lemonerp.local", "first_name": "Demo", "last_name": "Administrator"})
+        username = os.getenv("DEMO_ADMIN_USERNAME", "admin")
+        password = os.getenv("DEMO_ADMIN_PASSWORD") or "admin123"
+        user, created = User.objects.get_or_create(username=username, defaults={"email": "admin@lemonerp.local", "first_name": "Demo", "last_name": "Administrator"})
         if created:
-            user.set_password("admin123")
+            user.set_password(password)
         user.is_staff = True
         user.is_superuser = True
         user.role = admin_role
@@ -74,4 +77,4 @@ class Command(BaseCommand):
         for number, name, account_type, role in ACCOUNTS:
             MainAccount.objects.get_or_create(company=company, number=number, defaults={"name": name, "account_type": account_type, "system_role": role})
 
-        self.stdout.write(self.style.SUCCESS("Demo data ready: company LEMON, user admin / admin123"))
+        self.stdout.write(self.style.SUCCESS(f"Demo data ready: company LEMON, user {username}"))

@@ -1,0 +1,53 @@
+databases:
+  - name: lemon-erp-db
+    databaseName: lemonerp
+    user: lemonerp
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: lemon-erp
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: bash build.sh
+    startCommand: gunicorn lemons_erp.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DB_ENGINE
+        value: postgres
+      - key: DB_NAME
+        fromDatabase:
+          name: lemon-erp-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: lemon-erp-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: lemon-erp-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: lemon-erp-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: lemon-erp-db
+          property: port
+      - key: DEMO_ADMIN_PASSWORD
+        generateValue: true
+      - key: SEED_DEMO
+        value: "1"
+      - key: SECURE_SSL_REDIRECT
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "1"

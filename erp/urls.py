@@ -3,6 +3,7 @@ from django.urls import path
 from erp.views import core, finance, inventory, manufacturing, procurement, reports, sales, workflow
 
 routes = [
+    ("health/", "health", core.health),
     ("login/", "login", core.ERPLoginView.as_view()), ("logout/", "logout", LogoutView.as_view()),
     ("", "dashboard", core.dashboard), ("companies/select/", "company_select", core.company_select),
     ("companies/switch/", "company_switch", core.company_switch), ("companies/switch/<int:pk>/", "company_switch", core.company_switch), ("theme/toggle/", "toggle_theme", core.toggle_theme),

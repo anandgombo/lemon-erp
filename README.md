@@ -55,3 +55,20 @@ The test suite currently covers login/dashboard smoke paths plus finance journal
 ## Environment variables
 
 Copy `.env.example` to `.env` for local overrides. Never commit a real `.env` or production secrets.
+
+## Deployment
+
+The repository includes:
+
+- `render.yaml` – Render Blueprint with a free Python web service and PostgreSQL database
+- `build.sh` – installs dependencies, collects static files, runs migrations and optionally seeds demo data
+- `Dockerfile` – portable Gunicorn image for container hosts
+- `/health/` – public liveness endpoint used by the deployment health check
+
+Production requires:
+
+- `DJANGO_DEBUG=0`
+- a strong `DJANGO_SECRET_KEY`
+- PostgreSQL variables or `DB_ENGINE=postgres`
+- `SECURE_SSL_REDIRECT=1` and `COOKIE_SECURE=1`
+- a strong `DEMO_ADMIN_PASSWORD` when `SEED_DEMO=1`
