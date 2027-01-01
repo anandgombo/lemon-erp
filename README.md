@@ -1,6 +1,6 @@
 # Lemon ERP
 
-**Live demo:** [lemon-erp-eicm.onrender.com](https://lemon-erp-eicm.onrender.com)
+**Live demo:** [lemon-erp-v2.onrender.com](https://lemon-erp-v2.onrender.com) - login `admin` / `LemonERP@2026`
 
 > Hosted on Render's free plan — the first load after a period of inactivity can take 30–60 seconds to wake up.
 
@@ -26,6 +26,8 @@ Demo credentials created by `seed_demo`:
 - Username: `admin`
 - Password: `admin123`
 - Legal entity: `LEMON`
+
+On the hosted demo at [lemon-erp-v2.onrender.com](https://lemon-erp-v2.onrender.com) the admin account is seeded with the password `LemonERP@2026` (from the service's `DEMO_ADMIN_PASSWORD` environment variable) instead of the local default.
 
 Additional demo role users are created with the same password: `finance.manager`, `procurement.manager`, `sales.manager`, `production.manager` and `warehouse.operator`.
 
